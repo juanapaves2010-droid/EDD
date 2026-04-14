@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluacion de Desempeno DPSE1 v4</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0f1117;--sur:#181c27;--sur2:#1e2332;--bor:#2a3048;--acc:#4f7cff;--acc2:#00d4aa;--warn:#f59e0b;--dng:#ef4444;--txt:#e8ecf4;--mut:#6b7a9e;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+.hdr{background:var(--sur);border-bottom:1px solid var(--bor);padding:11px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:300;}
+.hdr-logo{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;color:var(--acc);letter-spacing:2px;}
+.hdr-title{font-size:14px;font-weight:500;}
+.hdr-badge{margin-left:auto;font-size:11px;background:rgba(79,124,255,.12);color:var(--acc);border:1px solid rgba(79,124,255,.25);padding:3px 10px;border-radius:20px;font-family:'IBM Plex Mono',monospace;}
+.hdr-sep{color:var(--bor);}
+.layout{display:grid;grid-template-columns:255px 1fr;height:calc(100vh - 48px);}
+.sidebar{background:var(--sur);border-right:1px solid var(--bor);overflow-y:auto;display:flex;flex-direction:column;}
+.sb-sec{padding:8px;}
+.sb-lbl{font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;padding:6px 8px 4px;}
+.op-btn{width:100%;background:none;border:1px solid transparent;border-radius:6px;padding:7px 10px;text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;transition:all .12s;}
+.op-btn:hover{background:var(--sur2);border-color:var(--bor);}
+.op-btn.active{background:rgba(79,124,255,.1);border-color:rgba(79,124,255,.4);color:#fff;}
+.op-name{flex:1;text-align:left;}
+.ed-badge{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:2px 6px;border-radius:4px;white-space:nowrap;}
+.ed-SOB{background:rgba(0,212,170,.15);color:var(--acc2);}
+.ed-MBA{background:rgba(79,124,255,.15);color:var(--acc);}
+.ed-MBB{background:rgba(79,124,255,.1);color:#7b9eff;}
+.ed-BUA{background:rgba(245,158,11,.15);color:var(--warn);}
+.ed-BUB{background:rgba(245,158,11,.1);color:#fbbf24;}
+.ed-SAT{background:rgba(239,68,68,.15);color:var(--dng);}
+.sb-bottom{padding:8px;border-top:1px solid var(--bor);margin-top:auto;display:flex;flex-direction:column;gap:6px;}
+.btn-sb{width:100%;background:var(--sur2);border:1px solid var(--bor);border-radius:6px;color:var(--mut);font-family:inherit;font-size:12px;padding:8px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center;transition:all .15s;}
+.btn-sb:hover{border-color:var(--acc);color:var(--acc);}
+.main{overflow:hidden;display:flex;flex-direction:column;height:100%;}
+.empty-st{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--mut);gap:12px;}
+.tabs-bar{background:var(--sur);border-bottom:1px solid var(--bor);display:flex;padding:0 18px;gap:2px;flex-shrink:0;overflow-x:auto;z-index:100;}
+.tab-scroll-area{flex:1;overflow-y:auto;min-height:0;}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);font-family:inherit;font-size:12px;font-weight:500;padding:11px 13px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.tab-btn:hover{color:var(--txt);}
+.tab-btn.active{color:var(--acc);border-bottom-color:var(--acc);}
+.tab-content{display:none;padding:18px;flex-direction:column;gap:14px;}
+.tab-content.active{display:flex;}
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:10px;overflow:hidden;}
+.card-hdr{padding:9px 14px;border-bottom:1px solid var(--bor);font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--acc);flex-shrink:0;}
+.dot-g{background:var(--acc2);}
+.dot-w{background:var(--warn);}
+.card-body{padding:14px;}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.info-item{background:var(--sur2);border-radius:6px;padding:9px 11px;}
+.info-item .lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.info-item .val{font-size:13px;font-weight:500;}
+.val-acc{color:var(--acc);}
+.dev-table{width:100%;border-collapse:collapse;}
+.dev-table th{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);padding:7px 12px;text-align:left;border-bottom:1px solid var(--bor);}
+.dev-table th:not(:first-child){text-align:center;}
+.dev-table td{padding:7px 12px;font-size:12.5px;border-bottom:1px solid rgba(42,48,72,.4);}
+.dev-table td:not(:first-child){text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+.dev-table tr:last-child td{border-bottom:none;}
+.chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-family:'IBM Plex Mono',monospace;}
+.chip-ok{background:rgba(0,212,170,.12);color:var(--acc2);}
+.chip-warn{background:rgba(245,158,11,.12);color:var(--warn);}
+.chip-bad{background:rgba(239,68,68,.12);color:var(--dng);}
+.chip-neu{background:rgba(79,124,255,.08);color:var(--acc);}
+/* SCORES con comparacion */
+.area-card{background:var(--sur);border:1px solid var(--bor);border-radius:10px;overflow:hidden;}
+.area-hdr{padding:9px 16px;border-bottom:1px solid var(--bor);font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--acc);text-transform:uppercase;letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center;}
+.area-res{font-size:20px;font-weight:700;color:var(--txt);}
+.sc-table{width:100%;border-collapse:collapse;}
+.sc-table th{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);padding:7px 10px;text-align:center;border-bottom:1px solid var(--bor);}
+.sc-table th:first-child{text-align:left;}
+.sc-table th:last-child{text-align:right;}
+.sc-table td{padding:7px 10px;font-size:13px;border-bottom:1px solid rgba(42,48,72,.4);text-align:center;}
+.sc-table td:first-child{text-align:left;}
+.sc-table td:last-child{text-align:right;}
+.sc-table tr:last-child td{border-bottom:none;}
+.sc-input{background:var(--sur2);border:1px solid var(--bor);border-radius:5px;color:var(--txt);font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;width:66px;padding:5px 6px;text-align:center;transition:border-color .15s;}
+.sc-input:focus{outline:none;border-color:var(--acc);}
+.sc-input.ant{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04);color:var(--warn);}
+.sc-input.actual{border-color:rgba(79,124,255,.35);background:rgba(79,124,255,.04);}
+.peso-lbl{font-size:11px;color:var(--mut);}
+.delta{font-size:13px;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.delta-up{color:var(--acc2);}
+.delta-dn{color:var(--dng);}
+.delta-eq{color:var(--mut);}
+.res-cell{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;display:block;}
+/* resumen */
+.resumen-bar{background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.res-a{text-align:center;}
+.res-a .lbl{font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.res-a .sc{font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--acc);}
+.res-a.total{border-left:1px solid var(--bor);}
+.res-a.total .sc{font-size:36px;color:var(--acc2);}
+.res-a .cal{font-size:11px;color:var(--mut);margin-top:2px;}
+.res-a .comp{font-size:11px;color:var(--mut);margin-top:2px;}
+/* GISI */
+.gisi-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:4px;}
+.gisi-kpi{background:var(--sur2);border-radius:7px;padding:10px 12px;text-align:center;}
+.gisi-kpi .lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.gisi-kpi .val{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--acc2);}
+.gisi-months{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.gisi-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--bor);}
+.gisi-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);font-family:inherit;font-size:12px;font-weight:500;padding:9px 16px;cursor:pointer;transition:all .15s;}
+.gisi-tab:hover{color:var(--txt);}
+.gisi-tab.active{color:var(--warn);border-bottom-color:var(--warn);}
+.gisi-year-panel{display:none;padding:14px 0 0;}
+.gisi-year-panel.active{display:block;}
+.add-mes-btn{background:rgba(79,124,255,.1);border:1px dashed var(--acc);border-radius:7px;color:var(--acc);font-family:inherit;font-size:12px;padding:8px 16px;cursor:pointer;width:100%;margin-top:8px;transition:all .15s;}
+.add-mes-btn:hover{background:rgba(79,124,255,.2);}
+.month-card-25{background:var(--sur2);border:1px solid var(--bor);border-radius:8px;overflow:hidden;position:relative;}
+.month-del{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:0;}
+.month-del:hover{color:var(--dng);}
+.month-card{background:var(--sur2);border:1px solid var(--bor);border-radius:8px;overflow:hidden;}
+.month-hdr{padding:8px 12px;background:rgba(79,124,255,.08);border-bottom:1px solid var(--bor);font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--acc);font-weight:600;}
+.month-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.month-row{display:grid;grid-template-columns:130px 1fr;align-items:start;gap:8px;}
+.month-row .mlbl{font-size:11px;color:var(--mut);padding-top:6px;}
+.g-input{background:var(--sur);border:1px solid var(--bor);border-radius:5px;color:var(--txt);font-family:inherit;font-size:12px;padding:5px 8px;width:100%;transition:border-color .15s;}
+.g-input:focus{outline:none;border-color:var(--acc);}
+.g-num{width:70px;}
+.g-ta{background:var(--sur);border:1px solid var(--bor);border-radius:5px;color:var(--txt);font-family:inherit;font-size:12px;padding:5px 8px;width:100%;min-height:54px;resize:vertical;transition:border-color .15s;}
+.g-ta:focus{outline:none;border-color:var(--acc);}
+/* NOTAS */
+.notas-ta{width:100%;background:var(--sur2);border:1px solid var(--bor);border-radius:8px;color:var(--txt);font-family:'IBM Plex Sans',sans-serif;font-size:13px;line-height:1.7;padding:14px;resize:vertical;min-height:260px;transition:border-color .15s;}
+.notas-ta:focus{outline:none;border-color:var(--acc);}
+.notas-ta::placeholder{color:var(--mut);font-style:italic;}
+.hint{font-size:11px;color:var(--mut);line-height:1.55;}
+/* AI */
+.ai-steps{padding:11px 14px;border-bottom:1px solid var(--bor);background:rgba(79,124,255,.04);display:flex;flex-direction:column;gap:6px;}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);}
+.step b{color:var(--txt);}
+.step-n{width:19px;height:19px;background:rgba(79,124,255,.2);color:var(--acc);border-radius:50%;font-size:10px;font-family:'IBM Plex Mono',monospace;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-ta{width:100%;background:var(--sur2);border:1px solid var(--bor);border-radius:7px;color:var(--txt);font-family:'IBM Plex Sans',sans-serif;font-size:13px;line-height:1.6;padding:10px 12px;resize:vertical;min-height:88px;transition:border-color .15s;}
+.ai-ta:focus{outline:none;border-color:var(--acc);}
+.ai-ta::placeholder{color:var(--mut);font-style:italic;}
+.ai-lbl{display:block;font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--acc2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;}
+.toast{background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.3);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--acc2);font-weight:500;display:none;margin:0 14px 8px;}
+.err-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:6px;padding:8px 12px;font-size:12px;color:#fca5a5;display:none;margin:0 14px 6px;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-p{background:linear-gradient(135deg,var(--acc),#3a5fd9);border:none;border-radius:7px;color:#fff;font-family:inherit;font-size:12.5px;font-weight:500;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-p:hover{opacity:.88;}
+.btn-s{background:var(--acc2);border:none;border-radius:7px;color:#0f1117;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-s:hover{opacity:.88;}
+.btn-g{background:transparent;border:1px solid var(--bor);border-radius:7px;color:var(--mut);font-family:inherit;font-size:12.5px;padding:8px 14px;cursor:pointer;transition:all .15s;}
+.btn-g:hover{border-color:var(--txt);color:var(--txt);}
+.btn-w{background:linear-gradient(135deg,#1a56db,#003c8f);border:none;border-radius:7px;color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-w:hover{opacity:.88;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.ov-box{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:22px;width:420px;display:flex;flex-direction:column;gap:14px;}
+.ov-box h3{font-size:15px;font-weight:600;}
+.ov-box p{font-size:12.5px;color:var(--mut);line-height:1.5;}
+.file-drop{border:2px dashed var(--bor);border-radius:8px;padding:22px;text-align:center;cursor:pointer;transition:border-color .15s;font-size:13px;color:var(--mut);}
+.file-drop:hover{border-color:var(--acc);}
+/* leyenda comparacion */
+.comp-legend{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--mut);padding:6px 0 2px;}
+.comp-legend span{display:flex;align-items:center;gap:5px;}
+@media print{
+  @page{margin:12mm;size:A4;}
+  body{background:white!important;color:black!important;font-family:Arial,sans-serif;}
+  .hdr,.sidebar,.tabs-bar,.btn-row,.ai-steps,.sb-bottom,.overlay{display:none!important;}
+  .layout{display:block!important;}
+  .main{overflow:visible!important;}
+  .tab-content{display:flex!important;padding:0!important;}
+  #tab-scores,#tab-gisi,#tab-notas,#tab-textos{display:none!important;}
+  #tab-datos{display:flex!important;}
+  .print-hdr,.print-calific,.print-firma{display:flex!important;}
+  .card,.area-card,.resumen-bar{background:white!important;border:1px solid #ccc!important;border-radius:0!important;break-inside:avoid;}
+  .card-hdr{color:#003c8f!important;background:#e8f0ff!important;}
+  .sc-input{border:1px solid #999!important;background:white!important;color:black!important;}
+  .ai-ta{background:white!important;color:black!important;border:none!important;padding:2px 0!important;min-height:auto!important;}
+  .ai-lbl{color:#003c8f!important;}
+}
+.prompt-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;align-items:center;justify-content:center;}
+.prompt-modal-overlay.open{display:flex;}
+.prompt-modal{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:20px;width:min(700px,95vw);max-height:85vh;display:flex;flex-direction:column;gap:12px;}
+.prompt-modal h3{font-size:14px;font-weight:600;}
+.prompt-modal p{font-size:12px;color:var(--mut);}
+.prompt-ta{width:100%;flex:1;min-height:300px;background:var(--sur2);border:1px solid var(--bor);border-radius:7px;color:var(--txt);font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;padding:10px 12px;resize:none;}
+.print-hdr{display:none;justify-content:space-between;align-items:flex-start;border:2px solid #003c8f;padding:12px 16px;margin-bottom:14px;}
+.print-calific{display:none;grid-template-columns:repeat(7,1fr);border:1px solid #ccc;margin-top:10px;}
+.cal-col{padding:5px 3px;text-align:center;border-right:1px solid #ccc;font-size:10px;}
+.cal-col:last-child{border-right:none;}
+.cal-col .cr{font-weight:bold;color:#003c8f;}
+.cal-col .cm{font-size:18px;margin-top:3px;}
+.print-firma{display:none;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:28px;border-top:1px solid #ccc;padding-top:18px;}
+.firma-bl{text-align:center;}
+.firma-line{border-top:1px solid black;margin-top:38px;padding-top:5px;font-size:11px;}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <span class="hdr-logo">ALUAR</span><span class="hdr-sep">|</span>
+  <span class="hdr-title">Evaluacion de Desempeno - DPSE 1</span>
+  <span class="hdr-badge">Supervisor: Paves G.S. v4</span>
+</header>
+
+<div class="overlay" id="ovExcel">
+  <div class="ov-box">
+    <h3>Importar Tablero de Desvios</h3>
+    <p>Selecciona el Excel de RRHH. Actualiza los desvios de todos los operarios automaticamente.</p>
+    <div class="file-drop" onclick="document.getElementById('fExcel').click()">
+      <input type="file" id="fExcel" accept=".xlsx,.xls" style="display:none" onchange="importarExcel(event)">
+      <div style="font-size:26px;margin-bottom:6px">&#128194;</div>
+      <div>Tablero_de_desvios.xlsx</div>
+    </div>
+    <div id="stExcel" style="font-size:13px;display:none;"></div>
+    <button class="btn-g" onclick="cerrarOv('ovExcel')">Cancelar</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovMatriz">
+  <div class="ov-box">
+    <h3>&#128202; Importar Matriz de Habilidades</h3>
+    <p>Selecciona el Excel de la Matriz de Habilidades (hoja <b>2025</b>). La app va a leer los niveles de cada operario y los va a incluir en el Excel exportado con el desglose N1/N2/N3/N4.</p>
+    <div class="file-drop" onclick="document.getElementById('fMatriz').click()">
+      <input type="file" id="fMatriz" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importarMatriz(event)">
+      <div style="font-size:26px;margin-bottom:6px">&#128202;</div>
+      <div>Matriz_Habilidades_TurnoC.xlsx</div>
+    </div>
+    <div id="stMatriz" style="font-size:13px;display:none;"></div>
+    <button class="btn-g" onclick="cerrarOv('ovMatriz')">Cancelar</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-sec">
+      <div class="sb-lbl">Operarios - DPSE 1</div>
+      <div id="opList"></div>
+    </div>
+    <div class="sb-bottom">
+      <button class="btn-sb" onclick="abrirOv('ovExcel')">&#128229; Importar Excel RRHH</button>
+      <button class="btn-sb" onclick="abrirOv('ovMatriz')">&#128202; Importar Matriz Habilidades</button>
+      <button class="btn-sb" onclick="exportarMatriz()">&#128200; Exportar Matriz Habilidades</button>
+    </div>
+  </aside>
+  <main class="main" id="mainArea">
+    <div class="empty-st">
+      <div style="font-size:48px">&#128072;</div>
+      <p style="font-size:14px;color:var(--mut)">Selecciona un operario para comenzar</p>
+    </div>
+  </main>
+</div>
+
+<div class="print-hdr" id="printHdr">
+  <div><div style="font-size:20px;font-weight:bold;color:#003c8f">aluar</div><div style="font-size:11px;color:#555">Aluminio Argentino</div></div>
+  <div style="text-align:right"><div style="font-weight:bold;font-size:13px">EVALUACION DE DESEMPENO<br>PERSONAL JORNALIZADO</div><div id="printMeta" style="font-size:11px;color:#333;margin-top:3px"></div></div>
+</div>
+
+<script>
+const ED_LABELS={SOB:'Sobresaliente',MBA:'Muy Bueno A',MBB:'Muy Bueno B',BUA:'Bueno A',BUB:'Bueno B',SAT:'Satisfactorio','':'--'};
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio'];
+let OPERARIOS=[
+  {legajo:10047809,nombre:'Maliqueo Omar Alejandro',cat:'PROD N3',ant:24.1,edad:50,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.32},
+  {legajo:10047810,nombre:'Oliva Nelson Orlando',cat:'PROD N3',ant:24.1,edad:50,ed:'SOB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:16.14},
+  {legajo:10047988,nombre:'Andres Marcos Raul',cat:'PROD N3',ant:20.8,edad:48,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:24.5,permPago:0.0,permNoPago:1.04,enferm:0.0,anticipo:1.0,hsComp:0.05},
+  {legajo:10048277,nombre:'Salamanca Victor Boddy',cat:'PROD N2',ant:18.4,edad:51,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:8.0},
+  {legajo:10048395,nombre:'Ozan Omar Ernesto',cat:'PROD N3',ant:16.2,edad:49,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:8.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:11.75},
+  {legajo:10048432,nombre:'Gelpi Luis Alejandro',cat:'PROD N3',ant:15.9,edad:43,ed:'MBA',sanciones:0.0,llegTarde:1.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.14},
+  {legajo:10048609,nombre:'Baldoni Marcelo Ariel',cat:'PROD N3',ant:14.8,edad:49,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:2.05},
+  {legajo:10048780,nombre:'Peretti Ignacio Roman',cat:'PROD N3',ant:12.9,edad:42,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:16.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.0},
+  {legajo:20087938,nombre:'Moller Bertelsen Juan Pablo',cat:'PROD N3',ant:7.9,edad:43,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.42},
+  {legajo:20087939,nombre:'Castro Pablo Emanuel',cat:'PROD N3',ant:7.9,edad:39,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:60.5,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:1.0},
+  {legajo:20090568,nombre:'Puchetta Jonatan Esteban',cat:'PROD N2',ant:3.2,edad:36,ed:'BUA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:3.52},
+  {legajo:20090847,nombre:'Roux Ramiro Antonio',cat:'PROD N1',ant:2.7,edad:35,ed:'BUB',sanciones:0.0,llegTarde:1.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.3},
+  {legajo:20091927,nombre:'Bondarenco Marcelo Oscar',cat:'PROD Ing',ant:0.3,edad:41,ed:'SAT',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:0.0,hsComp:0.0},
+  // ── ALAMBRON EQUIPO C (Bertalot) ──
+  {legajo:10046949,nombre:'Miranda Ricardo David',cat:'ALB',ant:28.0,edad:49,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:0.03},
+  {legajo:10047930,nombre:'Navarro Federico Nicolas',cat:'ALB',ant:22.0,edad:45,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:5.82},
+  {legajo:10047959,nombre:'Donoso Flavio Saul',cat:'ALB',ant:21.4,edad:47,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:2.12},
+  {legajo:10048253,nombre:'Rodriguez Garcia Ariel',cat:'ALB',ant:18.6,edad:45,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:0.23},
+  {legajo:10048256,nombre:'Lloyd Jonatan Eric',cat:'ALB',ant:18.5,edad:44,ed:'BUB',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:13.07},
+  {legajo:10048272,nombre:'Gutierrez Javier Gustavo',cat:'ALB',ant:18.4,edad:47,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:20.0,anticipo:0.0,hsComp:2.15},
+  {legajo:10048342,nombre:'Farias Daniel Alejandro',cat:'ALB',ant:17.6,edad:45,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:24.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:1.5},
+  {legajo:10048390,nombre:'Alarcon Maximiliano',cat:'ALB',ant:16.2,edad:40,ed:'MBA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:0.06},
+  {legajo:10048524,nombre:'Aguayo Marcelo Elias',cat:'ALB',ant:15.3,edad:38,ed:'SOB',sanciones:0.0,llegTarde:0.0,hsExtra:12.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:0.31},
+  {legajo:10048702,nombre:'Manccini Roberto Sebastian',cat:'ALB',ant:13.7,edad:36,ed:'MBB',sanciones:0.0,llegTarde:0.0,hsExtra:19.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:6.0},
+  {legajo:20087206,nombre:'Moller Bertelsen Lucas',cat:'ALB',ant:9.0,edad:41,ed:'BUA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:3.28,enferm:0.0,anticipo:1.0,hsComp:0.64},
+  {legajo:20087697,nombre:'Mamone Victor Leandro',cat:'ALB',ant:8.3,edad:40,ed:'BUA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:8.0,permNoPago:2.0,enferm:0.0,anticipo:1.0,hsComp:0.23},
+  {legajo:20089671,nombre:'Arrivillaga Cesar Ignacio',cat:'ALB',ant:4.3,edad:29,ed:'BUA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:0.0,enferm:0.0,anticipo:1.0,hsComp:0.16},
+  {legajo:20090272,nombre:'Erazo Diego Facundo',cat:'ALB',ant:3.6,edad:37,ed:'BUA',sanciones:0.0,llegTarde:0.0,hsExtra:0.0,permPago:0.0,permNoPago:1.04,enferm:0.0,anticipo:0.0,hsComp:0.96},
+];
+const AREAS=[
+  {id:'conocimiento',label:'AREA DEL CONOCIMIENTO',
+   atributos:['Conocimiento','Polifuncionalidad','Identificacion con la Empresa','Nocion del Cliente','Resolucion de Problemas']},
+  {id:'sentimiento',label:'AREA DEL SENTIMIENTO',
+   atributos:['Compromiso - Responsabilidad','Disciplina','Trabajo en Equipo','Liderazgo Funcional','Actitud hacia la Hig. Seg. y Med. Amb.']},
+  {id:'comportamiento',label:'AREA DEL COMPORTAMIENTO',pesos:[10,15,20,20,20,15],
+   atributos:['Resultado en Seguridad','Proactividad','Efectividad','Calidad de Trabajo','Creatividad y Predisposicion a los Cambios','Comportamiento Personal']},
+];
+let currentOp=null;
+let matrizHabilidades={}; // {legajo: {n1:0, n2:0, n3:0, n4:0, total:0, puestos:[]}}
+
+
+// ═══════════════════════════════════════════════
+// EXPORT MATRIZ DE HABILIDADES
+// ═══════════════════════════════════════════════
+const LINEAS_MAT = [
+  {linea:'Befesa (LBS1)', puestos:['Transp. metal','Op. horno LBS1','Op. colada LBS1','Transp. fardo LBS1']},
+  {linea:'Bernoti (LGB1)', puestos:['Op. Horno LGB1','Op. canal LGB1','Op. apiladora LGB1','Transp. fardo LGB1']},
+  {linea:'Small', puestos:['Op. Horno Small','Op. colada Small','Op. robot Small','Transp. fardo Small']},
+  {linea:'Properzi 1', puestos:['Op. horno Prop1','Op. Canal Prop1','Op. rueda Prop1','Op. OTT Prop1','Ay. OTT Prop1']},
+  {linea:'Embalaje', puestos:['Op. embalaje','Ay. embalaje']},
+  {linea:'Rotativo', puestos:['Op. horno rotativo','Ay. horno rotativo']},
+  {linea:'HTT', puestos:['Op. HTT']},
+];
+
+// Habilidades 2025 base (de la matriz original)
+const HABILIDADES_BASE = {
+  10047809:{0:0,1:3,2:2,3:3,4:3,5:3,7:3,8:1,11:3,12:3,13:3,14:2,15:2,16:3},
+  10047810:{1:4,2:4,3:4,4:2,5:4,6:4,7:3,8:2,9:4,10:4,11:3,12:2},
+  10047988:{1:2,3:3,4:2,7:3,8:3,10:2,11:3,12:2},
+  10048277:{1:3,3:3,4:3,5:3,7:3,10:3,11:3,12:3},
+  10048395:{0:4,1:3,3:2,7:2,11:2},
+  10048432:{1:4,2:4,3:3,6:4,7:3,10:4,11:3,16:4,17:2,20:2,21:3},
+  10048609:{0:4,1:3,3:3,4:2,7:2,8:2,11:2,12:2,16:2,17:2,20:2,21:2},
+  10048780:{0:4,2:2,3:4,5:4,6:2,7:3,9:3,10:3,11:3,15:3,16:3},
+  20087938:{},
+  20087939:{2:2,3:3,5:2,7:3,10:2,11:3,15:2,16:2,19:2,20:2},
+  20090568:{3:2,7:2,11:2,15:2,20:2},
+  20090847:{3:1,7:1,11:1,15:1,19:1},
+  20091927:{},
+};
+
+function importarMatriz(event){
+  const file=event.target.files[0]; if(!file) return;
+  const stEl=document.getElementById('stMatriz');
+  stEl.style.display='block'; stEl.style.color='var(--acc)'; stEl.textContent='Leyendo matriz...';
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      // Try hoja 2025 first, then first sheet
+      const sheetName=wb.SheetNames.includes('2025')?'2025':wb.SheetNames[0];
+      const ws=wb.Sheets[sheetName];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+
+      // Find header rows: row 0 = lineas, row 1 = puestos, data from row 2
+      // Detect columns with legajo (numeric ~8 digits) and puesto columns
+      // Structure: col 0=Equipo, col 1=Turno, col 2=N° or None, col 3=Legajo, col 4=Nombre, col 5+=puestos
+      // For 2022 sheet: col 0=Equipo, col 1=Turno, col 2=Legajo, col 3=Nombre
+      // Detect legajo column
+      let legajoCol=-1;
+      for(let c=0;c<10;c++){
+        for(let r=2;r<8;r++){
+          const v=rows[r]&&rows[r][c];
+          if(v&&String(v).match(/^\d{8}$/)){legajoCol=c;break;}
+        }
+        if(legajoCol>=0) break;
+      }
+      if(legajoCol<0){stEl.style.color='#fca5a5';stEl.textContent='No se encontro columna de legajo';return;}
+
+      // Puesto columns start after nombre (legajoCol+2)
+      const puestoStartCol=legajoCol+2;
+
+      matrizHabilidades={};
+      let processed=0;
+      rows.forEach(row=>{
+        if(!row||!row[legajoCol]) return;
+        const leg=String(row[legajoCol]).trim();
+        if(!leg.match(/^\d{7,8}$/)) return;
+        const legajo=parseInt(leg);
+        const n1=[], n2=[], n3=[], n4=[];
+        for(let c=puestoStartCol;c<row.length;c++){
+          const v=row[c];
+          if(v===null||v===undefined||v==='') continue;
+          const niv=parseInt(v);
+          if(isNaN(niv)||niv<1||niv>4) continue;
+          // Get puesto name from header row (row index 1)
+          const puestoName=(rows[1]&&rows[1][c])?String(rows[1][c]).trim():'Puesto '+(c-puestoStartCol+1);
+          if(niv===1) n1.push(puestoName);
+          else if(niv===2) n2.push(puestoName);
+          else if(niv===3) n3.push(puestoName);
+          else if(niv===4) n4.push(puestoName);
+        }
+        matrizHabilidades[legajo]={
+          n1:n1.length, n2:n2.length, n3:n3.length, n4:n4.length,
+          total:n1.length+n2.length+n3.length+n4.length,
+          detalle:{1:n1,2:n2,3:n3,4:n4}
+        };
+        processed++;
+      });
+      stEl.style.color='var(--acc2)';
+      stEl.textContent='Matriz cargada: '+processed+' operarios. Usa "Exportar Matriz" para generar el Excel actualizado.';
+      setTimeout(()=>cerrarOv('ovMatriz'),2000);
+    }catch(err){stEl.style.color='#fca5a5';stEl.textContent='Error: '+err.message;}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+function exportarMatriz() {
+  const wb = XLSX.utils.book_new();
+  
+  // Calcular columnas
+  const allPuestos = LINEAS_MAT.flatMap(l => l.puestos);
+  const COL_FIJOS = 11; // N°, Legajo, Nombre, Cat, ED, Avisos SAP, N1, N2, N3, N4, Total
+  
+  // ── Hoja 1: Matriz 2026 ──
+  const wsData = [];
+  
+  // Fila 1: titulo
+  const tituloRow = ['MATRIZ DE HABILIDADES — TURNO C — MOLDE ABIERTO — 2026'];
+  for(let i=1;i<COL_FIJOS+allPuestos.length;i++) tituloRow.push('');
+  wsData.push(tituloRow);
+  
+  // Fila 2: grupos de lineas
+  const gruposRow = ['','','','','','','','','','',''];
+  LINEAS_MAT.forEach(l => {
+    gruposRow.push(l.linea);
+    for(let i=1;i<l.puestos.length;i++) gruposRow.push('');
+  });
+  wsData.push(gruposRow);
+  
+  // Fila 3: headers
+  const hdrsRow = ['N°','Legajo','Apellido y Nombre','Cat.','ED','Avisos SAP 2026','N1','N2','N3','N4','Total Puestos'];
+  allPuestos.forEach(p => hdrsRow.push(p));
+  wsData.push(hdrsRow);
+  
+  // Filas de operarios (solo Molde Abierto)
+  const opsMolde = OPERARIOS.filter(o => o.cat !== 'ALB');
+  opsMolde.forEach((op, idx) => {
+    const hab = HABILIDADES_BASE[op.legajo] || {};
+    const mat = matrizHabilidades[op.legajo] || null;
+    const n1=mat?mat.n1:'-', n2=mat?mat.n2:'-', n3=mat?mat.n3:'-', n4=mat?mat.n4:'-', tot=mat?mat.total:'-';
+    const row = [
+      idx+1,
+      op.legajo,
+      op.nombre,
+      op.cat,
+      op.ed || '',
+      '', // Avisos SAP
+      n1, n2, n3, n4, tot,
+    ];
+    allPuestos.forEach((_, j) => {
+      row.push(hab[j] || '');
+    });
+    wsData.push(row);
+  });
+  
+  // Fila vacía
+  wsData.push([]);
+  
+  // Leyenda
+  wsData.push(['REFERENCIAS:', '1 = Iniciando/Ayudante', '2 = Opera con supervisión', '3 = Opera autónomo', '4 = Referente/Instructor']);
+  
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  
+  // Anchos de columna
+  ws['!cols'] = [
+    {wch:4},{wch:11},{wch:26},{wch:9},{wch:7},{wch:12},{wch:5},{wch:5},{wch:5},{wch:5},{wch:10},
+    ...allPuestos.map(()=>({wch:5}))
+  ];
+  
+  // Merge titulo fila 1
+  ws['!merges'] = [
+    {s:{r:0,c:0}, e:{r:0,c:COL_FIJOS+allPuestos.length-1}},
+  ];
+  
+  // Merge grupos de lineas fila 2
+  let mergeCol = COL_FIJOS;
+  LINEAS_MAT.forEach(l => {
+    if(l.puestos.length > 1) {
+      ws['!merges'].push({s:{r:1,c:mergeCol}, e:{r:1,c:mergeCol+l.puestos.length-1}});
+    }
+    mergeCol += l.puestos.length;
+  });
+  
+  // Freeze panes
+  ws['!freeze'] = {xSplit:COL_FIJOS, ySplit:3};
+  
+  XLSX.utils.book_append_sheet(wb, ws, 'Matriz 2026');
+  
+  // ── Hoja 2: Resumen desvíos (de los datos cargados) ──
+  const wsResData = [
+    ['RESUMEN DE DESVÍOS — TURNO C — MARZO 2026'],
+    [],
+    ['Legajo','Nombre','Cat.','ED','Antigüedad','Sanciones','Llegadas tarde','Hs Extra (año)','Hs Compensar','Perm. Pago (hs)','Perm. No Pago (hs)','Días Enfermedad','Anticipos'],
+  ];
+  opsMolde.forEach(op => {
+    wsResData.push([
+      op.legajo, op.nombre, op.cat, op.ed||'', op.ant||'',
+      op.sanciones||0, op.llegTarde||0, op.hsExtra||0, op.hsComp||0,
+      op.permPago||0, op.permNoPago||0, op.enferm||0, op.anticipo||0,
+    ]);
+  });
+  const wsRes = XLSX.utils.aoa_to_sheet(wsResData);
+  wsRes['!cols']=[{wch:11},{wch:26},{wch:9},{wch:7},{wch:10},{wch:10},{wch:13},{wch:13},{wch:12},{wch:14},{wch:16},{wch:14},{wch:10}];
+  XLSX.utils.book_append_sheet(wb, wsRes, 'Desvios Marzo 2026');
+  
+  // Descargar
+  if(Object.keys(matrizHabilidades).length===0){
+    if(!confirm('No cargaste la Matriz de Habilidades todavia. Las columnas N1/N2/N3/N4 apareceran vacias. ¿Continuar igual?')) return;
+  }
+  XLSX.writeFile(wb, 'Matriz_Habilidades_TurnoC_2026.xlsx');
+}
+
+
+// ═══════════════════════════════════════════════
+// AUTOSAVE — localStorage
+// ═══════════════════════════════════════════════
+function saveKey(legajo){ return 'dpse1_ed_'+legajo; }
+
+function guardarDatos(){
+  if(!currentOp) return;
+  const data = {
+    timestamp: Date.now(),
+    scores: {},
+    notas: document.getElementById('notas_supervisor')?.value||'',
+    txt_fuertes: document.getElementById('txt_fuertes')?.value||'',
+    txt_mejoras: document.getElementById('txt_mejoras')?.value||'',
+    txt_plan: document.getElementById('txt_plan')?.value||'',
+    gisi2026: {},
+    gisi2025: {},
+  };
+  // Scores
+  AREAS.forEach(area=>{
+    area.atributos.forEach((_,idx)=>{
+      const k=area.id+'_'+idx;
+      const inp=document.getElementById('inp_'+k);
+      const ant=document.getElementById('ant_'+k);
+      if(inp) data.scores['inp_'+k]=inp.value;
+      if(ant) data.scores['ant_'+k]=ant.value;
+    });
+  });
+  // GISI 2026
+  MESES.forEach((_,i)=>{
+    data.gisi2026[i]={
+      rec:document.getElementById('gisi_rec_'+i)?.value||'',
+      dev:document.getElementById('gisi_dev_'+i)?.value||'',
+      rie:document.getElementById('gisi_rie_'+i)?.value||'',
+      obs:document.getElementById('gisi_obs_'+i)?.value||'',
+    };
+  });
+  // GISI 2025 — dynamic months
+  const meses25=document.querySelectorAll('.gisi25-mes');
+  meses25.forEach(card=>{
+    const mid=card.dataset.mid;
+    data.gisi2025[mid]={
+      mes:card.querySelector('.g25-mes')?.value||'',
+      rec:card.querySelector('.g25-rec')?.value||'',
+      dev:card.querySelector('.g25-dev')?.value||'',
+      rie:card.querySelector('.g25-rie')?.value||'',
+      obs:card.querySelector('.g25-obs')?.value||'',
+    };
+  });
+  try{ localStorage.setItem(saveKey(currentOp.legajo), JSON.stringify(data)); } catch(e){}
+}
+
+function restaurarDatos(legajo){
+  try{
+    const raw=localStorage.getItem(saveKey(legajo));
+    if(!raw) return false;
+    const data=JSON.parse(raw);
+    // Scores
+    if(data.scores){
+      Object.entries(data.scores).forEach(([k,v])=>{
+        const el=document.getElementById(k);
+        if(el) el.value=v;
+      });
+      calcular();
+    }
+    // Textos
+    setTimeout(()=>{
+      if(data.notas!==undefined){ const el=document.getElementById('notas_supervisor'); if(el) el.value=data.notas; }
+      if(data.txt_fuertes!==undefined){ const el=document.getElementById('txt_fuertes'); if(el) el.value=data.txt_fuertes; }
+      if(data.txt_mejoras!==undefined){ const el=document.getElementById('txt_mejoras'); if(el) el.value=data.txt_mejoras; }
+      if(data.txt_plan!==undefined){ const el=document.getElementById('txt_plan'); if(el) el.value=data.txt_plan; }
+    }, 50);
+    // GISI 2026
+    if(data.gisi2026){
+      MESES.forEach((_,i)=>{
+        const d=data.gisi2026[i];
+        if(!d) return;
+        const r=document.getElementById('gisi_rec_'+i); if(r) r.value=d.rec;
+        const dev=document.getElementById('gisi_dev_'+i); if(dev) dev.value=d.dev;
+        const rie=document.getElementById('gisi_rie_'+i); if(rie) rie.value=d.rie;
+        const obs=document.getElementById('gisi_obs_'+i); if(obs) obs.value=d.obs;
+      });
+      actualizarResumenGISI();
+    }
+    // GISI 2025 — restore after cards are rendered
+    if(data.gisi2025 && Object.keys(data.gisi2025).length>0){
+      setTimeout(()=>restaurarGISI2025(data.gisi2025), 100);
+    }
+    return true;
+  }catch(e){ return false; }
+}
+
+function restaurarGISI2025(saved){
+  Object.entries(saved).forEach(([mid,d])=>{
+    if(!d.mes) return;
+    // Check if card already exists
+    const existing=document.querySelector('.gisi25-mes[data-mid="'+mid+'"]');
+    if(!existing){
+      // Add new card with saved data
+      agregarMes2025(d.mes);
+      setTimeout(()=>{
+        const card=document.querySelector('.gisi25-mes[data-mid="'+mid+'"]');
+        if(card){ rellenarCard25(card,d); }
+      },50);
+    } else {
+      rellenarCard25(existing,d);
+    }
+  });
+}
+
+function rellenarCard25(card,d){
+  const m=card.querySelector('.g25-mes'); if(m) m.value=d.mes;
+  const r=card.querySelector('.g25-rec'); if(r) r.value=d.rec;
+  const dev=card.querySelector('.g25-dev'); if(dev) dev.value=d.dev;
+  const ri=card.querySelector('.g25-rie'); if(ri) ri.value=d.rie;
+  const o=card.querySelector('.g25-obs'); if(o) o.value=d.obs;
+}
+
+function limpiarGuardado(){
+  if(!currentOp) return;
+  if(confirm('¿Borrar todos los datos guardados de '+currentOp.nombre.split(' ')[0]+'?')){
+    localStorage.removeItem(saveKey(currentOp.legajo));
+    renderMain(currentOp);
+  }
+}
+
+// Indicador de guardado
+function mostrarGuardado(){
+  let ind=document.getElementById('saveInd');
+  if(!ind){ ind=document.createElement('div');
+    ind.id='saveInd';
+    ind.style.cssText='position:fixed;bottom:16px;right:16px;background:rgba(0,212,170,.15);border:1px solid rgba(0,212,170,.3);color:var(--acc2);font-size:11px;padding:6px 12px;border-radius:20px;font-family:IBM Plex Mono,monospace;z-index:999;transition:opacity .3s;';
+    document.body.appendChild(ind);
+  }
+  ind.textContent='✓ Guardado';
+  ind.style.opacity='1';
+  setTimeout(()=>{ ind.style.opacity='0'; },1800);
+}
+
+// Auto-save con debounce
+let _saveTimer=null;
+function autoSave(){
+  guardarDatos();
+  mostrarGuardado();
+}
+function debounceSave(){
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(autoSave, 600);
+}
+
+function init(){
+  const list = document.getElementById('opList');
+  let lastCat = '';
+  OPERARIOS.forEach(op=>{
+    if(op.cat==='ALB' && lastCat!=='ALB'){
+      const sep=document.createElement('div');
+      sep.style.cssText='font-size:9px;font-family:IBM Plex Mono,monospace;color:#6b7a9e;text-transform:uppercase;letter-spacing:1.5px;padding:10px 8px 4px;border-top:1px solid #2a3048;margin-top:4px;';
+      sep.textContent='Alambron — Bertalot';
+      list.appendChild(sep);
+    }
+    lastCat=op.cat;
+    const btn=document.createElement('button');
+    btn.className='op-btn';btn.dataset.legajo=op.legajo;
+    btn.innerHTML='<span class="op-name">'+op.nombre.split(' ').slice(0,2).join(' ')+'</span><span class="ed-badge ed-'+op.ed+'">'+op.ed+'</span>';
+    btn.title=op.nombre;
+    btn.addEventListener('click',()=>selectOp(op));
+    list.appendChild(btn);
+  });
+}
+function selectOp(op){
+  currentOp=op;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.toggle('active',b.dataset.legajo==op.legajo));
+  renderMain(op);
+  // Restore saved data after render
+  setTimeout(()=>{ const ok=restaurarDatos(op.legajo); if(ok) mostrarGuardado(); }, 80);
+}
+function abrirOv(id){document.getElementById(id).classList.add('open');}
+function cerrarOv(id){document.getElementById(id).classList.remove('open');}
+
+function renderMain(op){
+  const main=document.getElementById('mainArea');
+  const sn=op.nombre.split(' ').slice(0,2).join(' ');
+  let calHtml=['NO SATISFACT.|0-39','SATISFACT.|40-49','BUENO B|50-59','BUENO A|60-69','M.BUENO B|70-79','M.BUENO A|80-89','SOBRESAL.|90-100']
+    .map((s,i)=>{const p=s.split('|');return '<div class="cal-col"><div>'+p[0]+'</div><div class="cr">'+p[1]+'</div><div class="cm" id="cf'+i+'"></div></div>';}).join('');
+
+  main.innerHTML=
+  '<div class="tabs-bar">'+
+  '<button class="tab-btn active" onclick="switchTab(\'datos\',this)">Datos</button>'+
+  '<button class="tab-btn" onclick="switchTab(\'scores\',this)">Puntajes</button>'+
+  '<button class="tab-btn" onclick="switchTab(\'gisi\',this)">GISI</button>'+
+  '<button class="tab-btn" onclick="switchTab(\'notas\',this)">Notas</button>'+
+  '<button class="tab-btn" onclick="switchTab(\'textos\',this)">Textos</button>'+
+  '</div>'+
+  '<div class="tab-scroll-area">'+
+
+  // TAB DATOS
+  '<div class="tab-content active" id="tab-datos">'+
+  '<div class="card"><div class="card-hdr"><span class="dot"></span>Legajo '+op.legajo+' - '+op.nombre+' - '+op.cat+'</div>'+
+  '<div class="card-body"><div class="info-grid">'+
+  '<div class="info-item"><div class="lbl">Antiguedad</div><div class="val">'+op.ant.toFixed(1)+' anos</div></div>'+
+  '<div class="info-item"><div class="lbl">Edad</div><div class="val">'+op.edad+' anos</div></div>'+
+  '<div class="info-item"><div class="lbl">Ultimo ED</div><div class="val val-acc">'+op.ed+' - '+(ED_LABELS[op.ed]||'')+'</div></div>'+
+  '<div class="info-item"><div class="lbl">Categoria</div><div class="val">'+op.cat+'</div></div>'+
+  '</div></div></div>'+
+  '<div class="card"><div class="card-hdr"><span class="dot dot-g"></span>Tablero de Desvios - Feb 2026</div>'+
+  '<div class="card-body" style="padding:0">'+renderDesvios(op)+'</div></div>'+
+  '<div class="print-calific">'+calHtml+'</div>'+
+  '<div class="print-firma">'+
+  '<div class="firma-bl"><div class="firma-line">Firma del Evaluador<br>Gabriel S. Paves - Supervisor DPSE 1</div></div>'+
+  '<div class="firma-bl"><div class="firma-line">VoBo Jefe de Departamento<br>DPSE - Semielaborados</div></div>'+
+  '<div class="firma-bl"><div class="firma-line">Firma del Evaluado<br>'+op.nombre+'<br>Legajo '+op.legajo+'</div></div>'+
+  '</div>'+
+  '<div class="btn-row">'+
+  '<button class="btn-s" onclick="exportPDF()">Exportar PDF</button>'+
+  '<button class="btn-w" onclick="exportWord()">Generar Word Perfil</button>'+
+  '</div></div>'+
+
+  // TAB SCORES
+  '<div class="tab-content" id="tab-scores">'+
+  '<div class="comp-legend">'+
+  '<span><span style="color:var(--warn);font-weight:600;font-size:13px">■</span> ED Anterior (referencia)</span>'+
+  '<span><span style="color:var(--acc);font-weight:600;font-size:13px">■</span> ED Actual (nueva)</span>'+
+  '<span><span class="delta delta-up">▲</span> Sube</span>'+
+  '<span><span class="delta delta-dn">▼</span> Baja</span>'+
+  '<span><span class="delta delta-eq">=</span> Igual</span>'+
+  '</div>'+
+  AREAS.map(a=>renderAreaCard(a)).join('')+
+  '<div class="resumen-bar">'+
+  '<div class="res-a"><div class="lbl">Conocimiento</div><div class="sc" id="sum_conocimiento">-</div><div class="comp" id="comp_conocimiento"></div></div>'+
+  '<div class="res-a"><div class="lbl">Sentimiento</div><div class="sc" id="sum_sentimiento">-</div><div class="comp" id="comp_sentimiento"></div></div>'+
+  '<div class="res-a"><div class="lbl">Comportamiento</div><div class="sc" id="sum_comportamiento">-</div><div class="comp" id="comp_comportamiento"></div></div>'+
+  '<div class="res-a total"><div class="lbl">Promedio Final</div><div class="sc" id="sum_total">-</div><div class="cal" id="sum_calific"></div><div class="comp" id="comp_total"></div></div>'+
+  '</div>'+
+  '<div class="btn-row"><button class="btn-g" onclick="limpiarScores()">Limpiar puntajes</button><button class="btn-g" onclick="limpiarGuardado()" style="color:var(--dng);border-color:var(--dng)">&#128465; Borrar guardado</button></div></div>'+
+
+  // TAB GISI
+  '<div class="tab-content" id="tab-gisi">'+renderGISI(op)+'</div>'+
+
+  // TAB NOTAS
+  '<div class="tab-content" id="tab-notas">'+
+  '<div class="card"><div class="card-hdr"><span class="dot dot-w"></span>Notas del Supervisor - '+sn+'</div>'+
+  '<div class="card-body" style="display:flex;flex-direction:column;gap:10px;">'+
+  '<p class="hint">Anota libremente todo lo que observaste y registraste del operario durante el ano: comportamientos concretos, situaciones puntuales, conversaciones, fortalezas y aspectos a trabajar. Estas notas se incluyen automaticamente en el prompt para Claude.</p>'+
+  '<textarea class="notas-ta" id="notas_supervisor" oninput="debounceSave()" placeholder="Ej:\n18/02 - Charlamos sobre la importancia de las reuniones de tecnologia. Operario de mucha consulta.\n22/03 - Realizamos difusion del uso de tela, participo activamente y fue el referente del grupo.\n23/03 - Ante el paro de Befesa por tironeos, logro vaciar los hornos a pesar de las condiciones. Actitud ejemplar.\n\nPuntos fuertes observados:\n- Instructor y formador, capacito a Salamanca en Befesa con muy buena devolucion.\n- Genera ideas de mejora: tela 2025, cordon en tabiques.\n\nAspectos a trabajar:\n- Comunicacion ante decisiones operativas que involucran al equipo.\n- Lectura de etiquetas antes de cargar reciclaje para evitar contaminacion de hornos."></textarea>'+
+  '</div></div></div>'+
+
+  // TAB TEXTOS
+  '<div class="tab-content" id="tab-textos">'+
+  '<div class="card"><div class="card-hdr"><span class="dot"></span>Generacion de Textos Cualitativos</div>'+
+  '<div class="ai-steps">'+
+  '<div class="step"><span class="step-n">1</span><span>Completa <b>Puntajes</b>, <b>GISI</b> y <b>Notas</b> del operario</span></div>'+
+  '<div class="step"><span class="step-n">2</span><span>Haz clic en <b>Copiar prompt para Claude</b> y pegalo en claude.ai</span></div>'+
+  '<div class="step"><span class="step-n">3</span><span>Copia los tres textos generados en los campos de abajo</span></div>'+
+  '</div>'+
+  '<div class="toast" id="copyToast">Prompt copiado al portapapeles</div>'+
+  '<div class="err-box" id="errBox"></div>'+
+  '<div class="card-body" style="display:flex;flex-direction:column;gap:13px;">'+
+  '<div class="btn-row"><button class="btn-p" onclick="copiarPrompt()">Copiar prompt para Claude</button></div>'+
+  '<div><label class="ai-lbl">Puntos Fuertes</label><textarea class="ai-ta" id="txt_fuertes" placeholder="Pega aqui el texto generado por Claude..."></textarea></div>'+
+  '<div><label class="ai-lbl">Oportunidades de Mejora</label><textarea class="ai-ta" id="txt_mejoras" placeholder="Pega aqui el texto generado por Claude..."></textarea></div>'+
+  '<div><label class="ai-lbl">Plan de Accion</label><textarea class="ai-ta" id="txt_plan" placeholder="Pega aqui el texto generado por Claude..."></textarea></div>'+
+  '<div class="btn-row">'+
+  '<button class="btn-s" onclick="exportPDF()">Exportar PDF completo</button>'+
+  '<button class="btn-w" onclick="exportWord()">Generar Word Perfil</button>'+
+  '</div></div></div></div>'+'</div>';
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+function chip(val,warn,bad,suffix){
+  const n=parseFloat(val);
+  const disp=(isNaN(n)||n===0)?'-':n+suffix;
+  const cls=(isNaN(n)||n===0)?'chip-ok':n>=bad?'chip-bad':n>=warn?'chip-warn':'chip-neu';
+  return '<span class="chip '+cls+'">'+disp+'</span>';
+}
+function renderDesvios(op){
+  const rows=[
+    ['Sanciones',chip(op.sanciones,1,3,''),'-'],
+    ['Llegadas tarde',chip(op.llegTarde,1,3,''),'-'],
+    ['Anticipos',chip(op.anticipo,1,3,''),'-'],
+    ['Horas extra',chip(op.hsExtra,15,30,' hs'),'-'],
+    ['Horas a compensar','-',chip(op.hsComp,8,20,' hs')],
+    ['Permiso pago','-',chip(op.permPago,5,15,' hs')],
+    ['Permiso no pago','-',chip(op.permNoPago,8,20,' hs')],
+    ['Dias enfermedad','-',chip(op.enferm,5,15,' d')],
+  ];
+  return '<table class="dev-table"><thead><tr><th>Indicador</th><th>Mes</th><th>Ano / Hist.</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+
+    '</tbody></table>';
+}
+
+function renderAreaCard(area){
+  const pesos=area.pesos||area.atributos.map(()=>20);
+  const rows=area.atributos.map((attr,idx)=>{
+    const key=area.id+'_'+idx;
+    return '<tr>'+
+      '<td>'+attr+'</td>'+
+      '<td><span class="peso-lbl">'+pesos[idx]+'</span></td>'+
+      '<td><input class="sc-input ant" type="number" min="0" max="100" id="ant_'+key+'" placeholder="-" oninput="calcular();debounceSave()"/></td>'+
+      '<td><input class="sc-input actual" type="number" min="0" max="100" id="inp_'+key+'" placeholder="-" oninput="calcular();debounceSave()"/></td>'+
+      '<td><span class="delta" id="delta_'+key+'"></span></td>'+
+      '<td><span class="res-cell" id="r_'+key+'">-</span></td>'+
+      '</tr>';
+  }).join('');
+  return '<div class="area-card">'+
+    '<div class="area-hdr"><span>'+area.label+'</span><span class="area-res" id="res_'+area.id+'">-</span></div>'+
+    '<table class="sc-table">'+
+    '<thead><tr><th>Atributo</th><th>Peso</th><th style="color:var(--warn)">Anterior</th><th style="color:var(--acc)">Actual</th><th>Delta</th><th style="text-align:right">Resultado</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+
+function calcular(){
+  AREAS.forEach(area=>{
+    const pesos=area.pesos||area.atributos.map(()=>20);
+    let total=0,totalAnt=0,allFilled=true,allAnt=true;
+    area.atributos.forEach((_,idx)=>{
+      const key=area.id+'_'+idx;
+      const inp=document.getElementById('inp_'+key);
+      const ant=document.getElementById('ant_'+key);
+      const resEl=document.getElementById('r_'+key);
+      const deltaEl=document.getElementById('delta_'+key);
+      const valAct=inp?parseFloat(inp.value):NaN;
+      const valAnt=ant?parseFloat(ant.value):NaN;
+      if(isNaN(valAct)){allFilled=false;if(resEl)resEl.textContent='-';}
+      else{const res=(pesos[idx]/100)*valAct;total+=res;if(resEl)resEl.textContent=res.toFixed(2);}
+      if(isNaN(valAnt)) allAnt=false;
+      else totalAnt+=(pesos[idx]/100)*valAnt;
+      // delta
+      if(deltaEl){
+        if(!isNaN(valAct)&&!isNaN(valAnt)){
+          const d=valAct-valAnt;
+          if(d>0) deltaEl.innerHTML='<span class="delta delta-up">+'+d+'</span>';
+          else if(d<0) deltaEl.innerHTML='<span class="delta delta-dn">'+d+'</span>';
+          else deltaEl.innerHTML='<span class="delta delta-eq">=</span>';
+        }else deltaEl.textContent='';
+      }
+    });
+    const resEl=document.getElementById('res_'+area.id);
+    const compEl=document.getElementById('comp_'+area.id);
+    if(resEl) resEl.textContent=allFilled?total.toFixed(2):'-';
+    const sumEl=document.getElementById('sum_'+area.id);
+    if(sumEl) sumEl.textContent=allFilled?total.toFixed(2):'-';
+    if(compEl) compEl.textContent=allAnt?'Ant: '+totalAnt.toFixed(1):'';
+  });
+  const c=parseFloat(document.getElementById('sum_conocimiento')?.textContent)||null;
+  const s=parseFloat(document.getElementById('sum_sentimiento')?.textContent)||null;
+  const b=parseFloat(document.getElementById('sum_comportamiento')?.textContent)||null;
+  if(c&&s&&b){
+    const t=(c+s+b)/3;
+    const tEl=document.getElementById('sum_total');if(tEl)tEl.textContent=t.toFixed(1);
+    const cEl=document.getElementById('sum_calific');if(cEl)cEl.textContent=getCalific(t);
+    updateCalific(t);
+    // total anterior
+    let ca=0,sa=0,ba=0,okA=true;
+    AREAS.forEach(area=>{
+      const pesos=area.pesos||area.atributos.map(()=>20);
+      let tot=0,allA=true;
+      area.atributos.forEach((_,idx)=>{
+        const ant=document.getElementById('ant_'+area.id+'_'+idx);
+        const v=ant?parseFloat(ant.value):NaN;
+        if(isNaN(v)){allA=false;}else tot+=(pesos[idx]/100)*v;
+      });
+      if(!allA)okA=false;
+      if(area.id==='conocimiento')ca=tot;
+      if(area.id==='sentimiento')sa=tot;
+      if(area.id==='comportamiento')ba=tot;
+    });
+    const compTot=document.getElementById('comp_total');
+    if(compTot&&okA){
+      const tAnt=(ca+sa+ba)/3;
+      const diff=t-tAnt;
+      compTot.innerHTML='Ant: '+tAnt.toFixed(1)+(diff>0?' <span class="delta delta-up">+'+diff.toFixed(1)+'</span>':diff<0?' <span class="delta delta-dn">'+diff.toFixed(1)+'</span>':' <span class="delta delta-eq">=</span>');
+    }else if(compTot)compTot.innerHTML='';
+  }
+}
+function getCalific(s){
+  if(s>=90)return'Sobresaliente';if(s>=80)return'Muy Bueno A';if(s>=70)return'Muy Bueno B';
+  if(s>=60)return'Bueno A';if(s>=50)return'Bueno B';if(s>=40)return'Satisfactorio';return'No Satisfactorio';
+}
+function updateCalific(score){
+  [[0,39],[40,49],[50,59],[60,69],[70,79],[80,89],[90,100]].forEach((r,i)=>{
+    const el=document.getElementById('cf'+i);if(el)el.textContent=(score>=r[0]&&score<=r[1])?'X':'';
+  });
+}
+function limpiarScores(){
+  AREAS.forEach(area=>area.atributos.forEach((_,idx)=>{
+    const inp=document.getElementById('inp_'+area.id+'_'+idx);
+    const ant=document.getElementById('ant_'+area.id+'_'+idx);
+    if(inp)inp.value='';if(ant)ant.value='';
+  }));
+  calcular();
+}
+function getScoresSummary(){
+  const r={};
+  AREAS.forEach(area=>{
+    r[area.label]={};
+    area.atributos.forEach((attr,idx)=>{
+      const inp=document.getElementById('inp_'+area.id+'_'+idx);
+      const ant=document.getElementById('ant_'+area.id+'_'+idx);
+      const vAct=inp?parseFloat(inp.value):null;
+      const vAnt=ant?parseFloat(ant.value):null;
+      r[area.label][attr]={actual:isNaN(vAct)?null:vAct,anterior:isNaN(vAnt)?null:vAnt};
+    });
+  });
+  return r;
+}
+
+function renderGISI(op){
+  const sn=op.nombre.split(' ').slice(0,2).join(' ');
+  const mCards=MESES.map((mes,i)=>
+    '<div class="month-card"><div class="month-hdr">'+mes+' 2026</div>'+
+    '<div class="month-body">'+
+    '<div class="month-row"><div class="mlbl">Recorridas</div>'+
+    '<input class="g-input g-num" type="number" min="0" id="gisi_rec_'+i+'" placeholder="0" oninput="actualizarResumenGISI();debounceSave()"/></div>'+
+    '<div class="month-row"><div class="mlbl">Desvios observados</div>'+
+    '<input class="g-input" type="text" id="gisi_dev_'+i+'" placeholder="Sin desvios / N desvios encontrados" oninput="debounceSave()"/></div>'+
+    '<div class="month-row"><div class="mlbl">Riesgos por tipo</div>'+
+    '<textarea class="g-ta" id="gisi_rie_'+i+'" placeholder="Exposicion a vehiculos (2), splash metal (1)..." oninput="debounceSave()"></textarea></div>'+
+    '<div class="month-row"><div class="mlbl">Observaciones</div>'+
+    '<textarea class="g-ta" id="gisi_obs_'+i+'" placeholder="Situaciones o comportamientos destacados..." oninput="debounceSave()"></textarea></div>'+
+    '</div></div>'
+  ).join('');
+
+  return '<div class="card">'+
+    '<div class="card-hdr"><span class="dot dot-w"></span>Recorridas GISI - '+sn+'</div>'+
+    '<div class="card-body"><div class="gisi-summary">'+
+    '<div class="gisi-kpi"><div class="lbl">Total 2026</div><div class="val" id="gisi_total_val">0</div></div>'+
+    '<div class="gisi-kpi"><div class="lbl">Meses activos</div><div class="val" id="gisi_meses_val">0</div></div>'+
+    '<div class="gisi-kpi"><div class="lbl">Prom./mes</div><div class="val" id="gisi_prom_val">-</div></div>'+
+    '<div class="gisi-kpi"><div class="lbl">Total 2025</div><div class="val" id="gisi25_total_val" style="color:var(--warn)">0</div></div>'+
+    '<div class="gisi-kpi"><div class="lbl">Meses 2025</div><div class="val" id="gisi25_meses_val" style="color:var(--warn)">0</div></div>'+
+    '</div></div></div>'+
+    // Year tabs
+    '<div class="card" style="overflow:visible">'+
+    '<div class="gisi-tabs">'+
+    '<button class="gisi-tab active" onclick="switchGisiYear(\'2026\',this)">2026</button>'+
+    '<button class="gisi-tab" onclick="switchGisiYear(\'2025\',this)">2025</button>'+
+    '</div>'+
+    '<div class="gisi-year-panel active" id="gisiPanel2026">'+
+    '<div class="gisi-months" style="padding:14px;">'+mCards+'</div>'+
+    '</div>'+
+    '<div class="gisi-year-panel" id="gisiPanel2025">'+
+    '<div style="padding:14px;">'+
+    '<p style="font-size:11px;color:var(--mut);margin-bottom:10px;">Agregá los meses en los que realizaste recorridas en 2025.</p>'+
+    '<div id="gisi25Container" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>'+
+    '<button class="add-mes-btn" onclick="agregarMes2025()">+ Agregar mes 2025</button>'+
+    '</div>'+
+    '</div>'+
+    '</div>';
+}
+
+let _mes25Counter=0;
+function switchGisiYear(year,btn){
+  document.querySelectorAll('.gisi-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.gisi-year-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('gisiPanel'+year).classList.add('active');
+}
+
+const MESES_NAMES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function agregarMes2025(presetMes){
+  const cont=document.getElementById('gisi25Container');
+  if(!cont) return;
+  const mid='m25_'+(++_mes25Counter);
+  const mesOpts=MESES_NAMES.map(m=>'<option value="'+m+'"'+(presetMes===m?' selected':'')+'>'+m+'</option>').join('');
+  const card=document.createElement('div');
+  card.className='month-card-25 gisi25-mes';
+  card.dataset.mid=mid;
+  card.innerHTML=
+    '<button class="month-del" onclick="eliminarMes2025(\''+mid+'\')" title="Eliminar">✕</button>'+
+    '<div class="month-hdr" style="background:rgba(245,158,11,.1);color:var(--warn);padding:8px 12px;font-size:11px;font-family:IBM Plex Mono,monospace;font-weight:600;">'+
+    '<select class="g25-mes" style="background:transparent;border:none;color:var(--warn);font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;cursor:pointer;" onchange="debounceSave()">'+mesOpts+'</select> 2025'+
+    '</div>'+
+    '<div class="month-body">'+
+    '<div class="month-row"><div class="mlbl">Recorridas</div><input class="g-input g-num g25-rec" type="number" min="0" placeholder="0" oninput="actualizarResumen2025();debounceSave()"/></div>'+
+    '<div class="month-row"><div class="mlbl">Desvios observados</div><input class="g-input g25-dev" type="text" placeholder="Sin desvios / N desvios" oninput="debounceSave()"/></div>'+
+    '<div class="month-row"><div class="mlbl">Riesgos por tipo</div><textarea class="g-ta g25-rie" placeholder="Exposicion a vehiculos (2)..." oninput="debounceSave()"></textarea></div>'+
+    '<div class="month-row"><div class="mlbl">Observaciones</div><textarea class="g-ta g25-obs" placeholder="Comportamientos destacados..." oninput="debounceSave()"></textarea></div>'+
+    '</div>';
+  cont.appendChild(card);
+  actualizarResumen2025();
+}
+
+function eliminarMes2025(mid){
+  const card=document.querySelector('.gisi25-mes[data-mid="'+mid+'"]');
+  if(card){ card.remove(); actualizarResumen2025(); debounceSave(); }
+}
+
+function actualizarResumen2025(){
+  const cards=document.querySelectorAll('.gisi25-mes');
+  let total=0;
+  cards.forEach(c=>{ total+=(parseInt(c.querySelector('.g25-rec')?.value)||0); });
+  const tv=document.getElementById('gisi25_total_val');
+  const mv=document.getElementById('gisi25_meses_val');
+  if(tv) tv.textContent=total;
+  if(mv) mv.textContent=cards.length;
+}
+
+function getGISI2025Data(){
+  const cards=document.querySelectorAll('.gisi25-mes');
+  const data=[];
+  cards.forEach(c=>{
+    const mes=c.querySelector('.g25-mes')?.value||'';
+    const rec=parseInt(c.querySelector('.g25-rec')?.value)||0;
+    const dev=c.querySelector('.g25-dev')?.value||'';
+    const rie=c.querySelector('.g25-rie')?.value||'';
+    const obs=c.querySelector('.g25-obs')?.value||'';
+    if(mes||rec||dev||rie||obs) data.push({mes,rec,dev,rie,obs});
+  });
+  return data;
+}
+
+function actualizarResumenGISI(){
+  let total=0,meses=0;
+  MESES.forEach((_,i)=>{const v=parseInt(document.getElementById('gisi_rec_'+i)?.value)||0;total+=v;if(v>0)meses++;});
+  const t=document.getElementById('gisi_total_val');const m=document.getElementById('gisi_meses_val');
+  const p=document.getElementById('gisi_prom_val');const a=document.getElementById('gisi_act_val');const s=document.getElementById('gisi_sin_val');
+  if(t)t.textContent=total;if(m)m.textContent=meses;if(p)p.textContent=meses>0?(total/meses).toFixed(1):'-';
+  if(a)a.textContent=meses;if(s)s.textContent=MESES.length-meses;
+}
+function getGISIData(){
+  const md=MESES.map((_,i)=>({
+    mes:MESES[i],recorridas:parseInt(document.getElementById('gisi_rec_'+i)?.value)||0,
+    desvios:document.getElementById('gisi_dev_'+i)?.value||'',
+    riesgos:document.getElementById('gisi_rie_'+i)?.value||'',
+    obs:document.getElementById('gisi_obs_'+i)?.value||'',
+  })).filter(m=>m.recorridas>0||m.desvios||m.riesgos||m.obs);
+  const total=MESES.reduce((s,_,i)=>s+(parseInt(document.getElementById('gisi_rec_'+i)?.value)||0),0);
+  const data2025=typeof getGISI2025Data==='function'?getGISI2025Data():[];
+  return{total,mesesData:md,data2025};
+}
+
+function copiarPrompt(){
+  if(!currentOp){showErr('Selecciona un operario primero.');return;}
+  const op=currentOp;
+  const sc=getScoresSummary();
+  const gisi=getGISIData();
+  const notas=document.getElementById('notas_supervisor')?.value?.trim()||'';
+  const gisiTxt=gisi.mesesData.length>0
+    ?gisi.mesesData.map(m=>{
+      let t='  '+m.mes+': '+m.recorridas+' recorrida'+(m.recorridas!==1?'s':'');
+      if(m.desvios)t+=' | Desvios: '+m.desvios;
+      if(m.riesgos)t+=' | Riesgos: '+m.riesgos;
+      if(m.obs)t+=' | Obs: '+m.obs;
+      return t;
+    }).join('\n'):'Sin datos GISI 2026 cargados';
+  const gisi25Txt=(gisi.data2025&&gisi.data2025.length>0)
+    ?'\n\nRECORRIDAS GISI 2025 (referencia historica):\n'+gisi.data2025.map(m=>{
+      let t='  '+m.mes+': '+m.rec+' recorrida'+(m.rec!==1?'s':'');
+      if(m.dev)t+=' | Desvios: '+m.dev;
+      if(m.rie)t+=' | Riesgos: '+m.rie;
+      if(m.obs)t+=' | Obs: '+m.obs;
+      return t;
+    }).join('\n'):'';
+
+  const prompt='Sos un supervisor de produccion en ALUAR (empresa de aluminio argentina), con cargo de Supervisor DPSE 1.\n'+
+    'Tenes que redactar la seccion cualitativa de la evaluacion de desempeno de un operario jornalizado.\n\n'+
+    'DATOS DEL OPERARIO:\n'+
+    '- Nombre: '+op.nombre+'\n- Legajo: '+op.legajo+'\n- Categoria: '+op.cat+'\n- Antiguedad: '+op.ant.toFixed(1)+' anos\n'+
+    '- Ultimo ED: '+op.ed+' ('+(ED_LABELS[op.ed]||'-')+')\n'+
+    '- Sanciones hist.: '+op.sanciones+'\n- Horas extra ano: '+op.hsExtra+' hs\n'+
+    '- Permiso pago: '+op.permPago+' hs\n- Permiso no pago: '+op.permNoPago+' hs\n- Dias enfermedad: '+op.enferm+'\n\n'+
+    'PUNTAJES DE EVALUACION (Anterior vs Actual):\n'+
+    Object.entries(sc).map(([area,attrs])=>
+      area+':\n'+Object.entries(attrs).map(([k,v])=>'  - '+k+': Ant '+(v.anterior!==null?v.anterior:'-')+' -> Act '+(v.actual!==null?v.actual:'sin completar')).join('\n')
+    ).join('\n')+'\n\n'+
+    'RECORRIDAS GISI 2026 (total: '+gisi.total+'):\n'+gisiTxt+gisi25Txt+
+    (notas?'\n\nNOTAS DEL SUPERVISOR (observaciones del periodo):\n'+notas:'')+
+    '\n\nGenera en espanol (Argentina), de forma profesional y concisa, con vinetas (*), los tres textos siguientes. Responde con cada seccion claramente separada con los titulos exactos:\n\n'+
+    'PUNTOS FUERTES:\n(6-8 items basados en puntajes altos, comparacion positiva con ED anterior y notas del supervisor.)\n\n'+
+    'OPORTUNIDADES DE MEJORA:\n(4-5 items basados en puntajes mas bajos, desvios, comparacion con ED anterior y notas. Tono constructivo.)\n\n'+
+    'PLAN DE ACCION:\n(4-5 items con acciones concretas y medibles.)';
+
+  // Try clipboard API first, fallback to modal
+  const tryClipboard = navigator.clipboard && window.isSecureContext
+    ? navigator.clipboard.writeText(prompt)
+    : Promise.reject('no-clipboard');
+
+  tryClipboard.then(()=>{
+    const t=document.getElementById('copyToast');
+    if(t){t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+  }).catch(()=>{
+    // Fallback: show prompt in modal for manual copy
+    mostrarPromptModal(prompt);
+  });
+}
+function mostrarPromptModal(text){
+  const modal=document.getElementById('promptModal');
+  const ta=document.getElementById('promptModalTa');
+  if(modal&&ta){
+    ta.value=text;
+    modal.classList.add('open');
+    setTimeout(()=>{ta.select();},100);
+  }
+}
+
+function seleccionarYCopiarPrompt(){
+  const ta=document.getElementById('promptModalTa');
+  if(!ta) return;
+  ta.select();
+  try{
+    document.execCommand('copy');
+    const t=document.getElementById('copyToast');
+    if(t){t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+  }catch(e){}
+}
+
+function showErr(msg){
+  const el=document.getElementById('errBox');if(el){el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+}
+
+// IMPORT EXCEL RRHH
+function importarExcel(event){
+  const file=event.target.files[0];if(!file)return;
+  const statusEl=document.getElementById('stExcel');
+  statusEl.style.display='block';statusEl.style.color='var(--acc)';statusEl.textContent='Leyendo archivo...';
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const ws=wb.Sheets['Datos'];
+      if(!ws){statusEl.style.color='#fca5a5';statusEl.textContent='No se encontro la hoja "Datos"';return;}
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+      let updated=0;
+      for(let i=4;i<rows.length;i++){
+        const row=rows[i];if(!row||!row[0])continue;
+        const op=OPERARIOS.find(o=>String(o.legajo)===String(row[0]));if(!op)continue;
+        op.sanciones=parseFloat(row[11])||0;op.llegTarde=parseFloat(row[13])||0;
+        op.anticipo=parseFloat(row[19])||0;op.hsExtra=parseFloat(row[22])||0;
+        op.hsComp=parseFloat(row[23])||0;op.permPago=parseFloat(row[24])||0;
+        op.permNoPago=parseFloat(row[27])||0;op.enferm=parseFloat(row[30])||0;
+        const edStr=String(row[8]||'').trim();if(edStr)op.ed=edStr;
+        updated++;
+      }
+      statusEl.style.color='var(--acc2)';statusEl.textContent=updated+' operarios actualizados';
+      document.querySelectorAll('.op-btn').forEach((btn,i)=>{
+        const op=OPERARIOS[i];
+        btn.innerHTML='<span class="op-name">'+op.nombre.split(' ').slice(0,2).join(' ')+'</span><span class="ed-badge ed-'+op.ed+'">'+op.ed+'</span>';
+      });
+      if(currentOp){const upd=OPERARIOS.find(o=>o.legajo===currentOp.legajo);if(upd){currentOp=upd;renderMain(upd);}}
+      setTimeout(()=>{cerrarOv('ovExcel');statusEl.style.display='none';},2000);
+    }catch(err){statusEl.style.color='#fca5a5';statusEl.textContent='Error: '+err.message;}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportPDF(){
+  if(!currentOp){alert('Selecciona un operario primero.');return;}
+  const op=currentOp;
+
+  // Leer el Excel base como template
+  // Como no tenemos el archivo en el browser, generamos un xlsx
+  // rellenando el formato exacto del original
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+
+  const ML=12, MR=12, MT=8;
+  const PW=210, CW=PW-ML-MR;
+  const fecha=new Date().toLocaleDateString('es-AR');
+
+  // Proporciones columnas del Excel original:
+  // Col A=43.28, B=20.14, C=13.28, D=12.28 → total ~89 unidades
+  // Mapeamos a mm sobre CW=186
+  const totalU=43.28+20.14+13.28+12.28;
+  const WA=Math.round(CW*43.28/totalU);  // ~90mm
+  const WB=Math.round(CW*20.14/totalU);  // ~42mm
+  const WC=Math.round(CW*13.28/totalU);  // ~28mm
+  const WD=CW-WA-WB-WC;                  // resto ~26mm
+
+  function sf(bold,size){
+    doc.setFont('helvetica',bold?'bold':'normal');
+    doc.setFontSize(size||9);
+    doc.setTextColor(0,0,0);
+  }
+  function br(x,y,w,h){
+    doc.setDrawColor(0,0,0);
+    doc.setLineWidth(0.2);
+    doc.rect(x,y,w,h,'S');
+  }
+  function ln(x1,y1,x2,y2){
+    doc.setDrawColor(0,0,0);
+    doc.setLineWidth(0.2);
+    doc.line(x1,y1,x2,y2);
+  }
+  function ct(t,x,y,w){  // cell text centered
+    sf(true,9);
+    doc.text(String(t),x+w/2,y,{align:'center'});
+  }
+  function lt(t,x,y,bold,size){  // left text
+    sf(bold||false,size||9);
+    doc.text(String(t),x,y);
+  }
+
+  // ════════════════════════════════════════════
+  // PÁGINA 1 — EVALUACION
+  // ════════════════════════════════════════════
+  let y=MT;
+
+  // ── Bloque encabezado (filas 2-5 del Excel) ──
+  // Col A2:A6 merged → logo aluar vertical
+  br(ML,y,WA,20);
+  sf(true,14); doc.text('aluar',ML+WA/2,y+9,{align:'center'});
+  sf(false,6.5); doc.text('Aluminio Argentino',ML+WA/2,y+14,{align:'center'});
+  sf(false,5.5); doc.text('ALUAR ALUMINIO ARGENTINO S.A.I.C',ML+WA/2,y+17.5,{align:'center'});
+
+  // B2:B3 merged → "EVALUACIÓN DE DESEMPEÑO / PERSONAL JORNALIZADO"
+  br(ML+WA,y,WB+WC+WD,20);
+  ln(ML+WA,y+7,ML+WA+WB+WC+WD,y+7);
+  ln(ML+WA,y+13,ML+WA+WB+WC+WD,y+13);
+  // B2: título
+  sf(true,9);
+  doc.text('EVALUACIÓN DE DESEMPEÑO',ML+WA+1,y+5);
+  doc.text('PERSONAL JORNALIZADO',ML+WA+1,y+11);
+  // C2:D3 → datos operario
+  ln(ML+WA+WB,y,ML+WA+WB,y+20);
+  sf(false,7.5);
+  doc.text('APELLIDO Y NOMBRE:',ML+WA+WB+1,y+4);
+  sf(true,7.5);
+  doc.text(op.nombre.toUpperCase(),ML+WA+WB+WC+1,y+4);
+  sf(false,7.5);
+  // B4
+  doc.text('DEPTO:DPSE',ML+WA+1,y+10);
+  // C4, D4
+  doc.text('LEGAJO:',ML+WA+WB+1,y+10);
+  sf(true,7.5);
+  doc.text(String(op.legajo),ML+WA+WB+WC+1,y+10);
+  // C5
+  sf(false,7.5);
+  doc.text('Fecha: '+fecha,ML+WA+WB+1,y+16);
+
+  y+=24;
+
+  // ── Fila 8: ENTREVISTA DE EVALUACIÓN ──
+  sf(true,9);
+  doc.text('ENTREVISTA DE EVALUACIÓN',ML,y);
+  y+=4;
+
+  // ── Filas 9-12: texto intro ──
+  sf(true,9);
+  const intro='El objetivo de la entrevista es realizar un balance formal y ordenado de la gestión del trabajador.Como herramienta, debe asegurar que la aplicación, el desarrollo y el desempeño de los RRHH de ALUAR sean conforme a la dirección establecida por la política específica correspondiente y las interrelaciones con las políticas de seguridad, calidad y medio ambiente.';
+  const introL=doc.splitTextToSize(intro,CW);
+  doc.text(introL,ML+CW/2,y,{align:'center'});
+  y+=introL.length*3.5+4;
+
+  // ── Fila 15: EVALUACIÓN DE ATRIBUTOS ──
+  sf(true,10);
+  doc.text('EVALUACIÓN DE ATRIBUTOS',ML,y);
+  y+=5;
+
+  // ── Tablas de áreas ──
+  const AREAS_PDF=[
+    {label:'ÁREA DEL CONOCIMIENTO',id:'conocimiento',
+     attrs:['CONOCIMIENTO','POLIFUNCIONALIDAD','IDENTIFICACIÓN CON LA EMPRESA','NOCIÓN DEL CLIENTE','RESOLUCION DE PROBLEMAS']},
+    {label:'ÁREA DEL SENTIMIENTO',id:'sentimiento',
+     attrs:['COMPROMISO- RESPONSABILIDAD','DISCIPLINA','TRABAJO EN EQUIPO','LIDERAZGO FUNCIONAL','ACTITUD HACIA LA HIG. SEG Y MED. AMB.']},
+    {label:'ÁREA DEL COMPORTAMIENTO',id:'comportamiento',pesos:[10,15,20,20,20,15],
+     attrs:['RESULTADO EN SEGURIDAD','PROACTIVIDAD','EFECTIVIDAD','CALIDAD DE TRABAJO','CREATIVIDAD Y PREDISPOSICIÓN A LOS CAMBIOS','COMPORTAMIENTO PERSONAL']},
+  ];
+
+  // Proporciones A,B,C,D para la tabla de puntajes
+  // A=atributo, B=PESO, C=EVALUACIÓN, D=RESULTADO
+  const TA=WA, TB=WB, TC=WC, TD=WD;
+  const HR=5.5, HH=5;
+  let areaTotals=[];
+
+  AREAS_PDF.forEach(area=>{
+    const pesos=area.pesos||area.attrs.map(()=>20);
+
+    // Header área — A:D merged centrado
+    br(ML,y,CW,HH);
+    sf(true,10);
+    doc.text(area.label,ML+CW/2,y+HH/2+1.8,{align:'center'});
+    y+=HH;
+
+    // Sub-headers B,C,D
+    br(ML,y,TA,HH);
+    br(ML+TA,y,TB,HH); sf(true,10); doc.text('PESO',ML+TA+TB/2,y+HH/2+1.8,{align:'center'});
+    br(ML+TA+TB,y,TC,HH); doc.text('EVALUACIÓN',ML+TA+TB+TC/2,y+HH/2+1.8,{align:'center'});
+    br(ML+TA+TB+TC,y,TD,HH); doc.text('RESULTADO',ML+TA+TB+TC+TD/2,y+HH/2+1.8,{align:'center'});
+    y+=HH;
+
+    let total=0;
+    area.attrs.forEach((attr,idx)=>{
+      const key=area.id+'_'+idx;
+      const inp=document.getElementById('inp_'+key);
+      const val=inp?parseFloat(inp.value)||0:0;
+      const res=Math.round((pesos[idx]/100)*val*100)/100;
+      total+=res;
+
+      br(ML,y,TA,HR); sf(true,10); doc.text(attr,ML+1.5,y+HR/2+1.8);
+      br(ML+TA,y,TB,HR); sf(true,10); doc.text(String(pesos[idx]),ML+TA+TB/2,y+HR/2+1.8,{align:'center'});
+      br(ML+TA+TB,y,TC,HR);
+      if(val>0){ sf(true,10); doc.text(String(val),ML+TA+TB+TC/2,y+HR/2+1.8,{align:'center'}); }
+      br(ML+TA+TB+TC,y,TD,HR);
+      if(val>0){ sf(true,10); doc.text(String(res),ML+TA+TB+TC+TD/2,y+HR/2+1.8,{align:'center'}); }
+      y+=HR;
+    });
+
+    // Fila total (B=100, D=total)
+    br(ML,y,TA,HH); br(ML+TA,y,TB,HH); br(ML+TA+TB,y,TC,HH); br(ML+TA+TB+TC,y,TD,HH);
+    sf(true,10);
+    doc.text('100',ML+TA+TB/2,y+HH/2+1.8,{align:'center'});
+    doc.text(total.toFixed(2),ML+TA+TB+TC+TD-1,y+HH/2+1.8,{align:'right'});
+    areaTotals.push({label:area.label.replace('ÁREA DEL ',''),val:total});
+    y+=HH+2;
+  });
+
+  // ── Resultado de las áreas (filas 48-52) ──
+  y+=1;
+  br(ML,y,CW,HH);
+  sf(true,10); doc.text('RESULTADO DE LAS ÁREAS',ML+CW/2,y+HH/2+1.8,{align:'center'});
+  y+=HH;
+  let suma=0;
+  areaTotals.forEach(a=>{
+    br(ML,y,TA+TB+TC,HR); br(ML+TA+TB+TC,y,TD,HR);
+    sf(true,10);
+    doc.text(a.label,ML+1.5,y+HR/2+1.8);
+    doc.text(String(a.val.toFixed(2)),ML+TA+TB+TC+TD-1,y+HR/2+1.8,{align:'right'});
+    suma+=a.val;
+    y+=HR;
+  });
+  br(ML,y,TA+TB+TC,HR); br(ML+TA+TB+TC,y,TD,HR);
+  sf(true,10);
+  doc.text('SUMA',ML+1.5,y+HR/2+1.8);
+  doc.text(String(suma.toFixed(2)),ML+TA+TB+TC+TD-1,y+HR/2+1.8,{align:'right'});
+  y+=HR+3;
+
+  // ── Evaluación individual promedio (fila 55) ──
+  const prom=parseFloat((suma/3).toFixed(0));
+  br(ML,y,TA+TB+TC,HH+2); br(ML+TA+TB+TC,y,TD,HH+2);
+  sf(true,10);
+  doc.text('EVALUACIÓN INDIVIDUAL (PROMEDIO)',ML+1.5,y+HH/2+2.5);
+  sf(true,12);
+  doc.text(String(prom),ML+TA+TB+TC+TD/2,y+HH/2+2.8,{align:'center'});
+
+  // ════════════════════════════════════════════
+  // PÁGINA 2 — EVAL CUALITATIVA
+  // ════════════════════════════════════════════
+  doc.addPage();
+  y=MT;
+
+  // ── Encabezado pág 2 (igual estructura) ──
+  // B1: título centrado span grande
+  br(ML,y,CW*0.45,14);
+  sf(true,14); doc.text('aluar',ML+CW*0.45/2,y+7,{align:'center'});
+  sf(false,6); doc.text('Aluminio Argentino',ML+CW*0.45/2,y+11.5,{align:'center'});
+
+  // B1 título evaluación
+  br(ML+CW*0.45,y,CW*0.55,14);
+  ln(ML+CW*0.45,y+4.5,ML+CW,y+4.5);
+  ln(ML+CW*0.45,y+9,ML+CW,y+9);
+  sf(true,9);
+  doc.text('EVALUACIÓN DE DESEMPEÑO PERSONAL JORNALIZADO',ML+CW*0.45+1,y+3.5);
+  // D1
+  sf(false,7.5);
+  doc.text('APELLIDO Y NOMBRE :',ML+CW*0.45+1,y+7.5);
+  sf(true,7.5);
+  doc.text(op.nombre.toUpperCase(),ML+CW*0.72,y+7.5);
+  sf(false,7.5);
+  doc.text('DEPTO: DPSE',ML+CW*0.45+1,y+12.5);
+  doc.text('LEGAJO:',ML+CW*0.72,y+12.5);
+  sf(true,7.5);
+  doc.text(String(op.legajo),ML+CW*0.83,y+12.5);
+
+  y+=18;
+
+  // ── Secciones cualitativas ──
+  const fuertes=document.getElementById('txt_fuertes')?.value||'';
+  const mejoras=document.getElementById('txt_mejoras')?.value||'';
+  const plan=document.getElementById('txt_plan')?.value||'';
+
+  function seccion(titulo,texto){
+    // Título en caja bordeada (como A6, A16, A24)
+    sf(true,9);
+    doc.text(titulo,ML,y);
+    y+=4;
+    if(!texto||!texto.trim()){y+=4;return;}
+    // Texto en caja (como A7, A18, A25) — centrado como el original
+    sf(false,8);
+    const lineas=texto.split('\n').filter(l=>l.trim());
+    lineas.forEach(linea=>{
+      const t=linea.replace(/^\*/,'').replace(/^•/,'').replace(/^-/,'').trim();
+      if(!t) return;
+      const wrapped=doc.splitTextToSize('*'+t,CW-3);
+      wrapped.forEach((wl,wi)=>{
+        if(y>268){doc.addPage();y=15;}
+        doc.text(wi===0?wl:'   '+wl.trim(),ML+1,y);
+        y+=3.8;
+      });
+    });
+    y+=3;
+  }
+
+  seccion('PUNTOS FUERTES',fuertes);
+  seccion('OPORTUNIDADES DE MEJORA',mejoras);
+  seccion('PLAN DE ACCIÓN',plan);
+
+  // ── Calificación global (filas 30-34) ──
+  if(y>240){doc.addPage();y=15;}
+  y+=2;
+  sf(true,9);
+  doc.text('CALIFICACIÓN GLOBAL',ML,y);
+  y+=3;
+
+  const CALIFS=[
+    {lbl:'NO SATISFACT.',rng:'0-39',min:0,max:39},
+    {lbl:'SATISFACT.',rng:'40-49',min:40,max:49},
+    {lbl:'BUENO "B"',rng:'50-59',min:50,max:59},
+    {lbl:'BUENO "A"',rng:'60-69',min:60,max:69},
+    {lbl:'M. BUENO "B"',rng:'70-79',min:70,max:79},
+    {lbl:'M.BUENO "A"',rng:'80-89',min:80,max:89},
+    {lbl:'SOBRESAL.',rng:'90-100',min:90,max:100},
+  ];
+  const cw7=CW/7;
+  // Fila labels
+  CALIFS.forEach((c,i)=>{
+    br(ML+i*cw7,y,cw7,5);
+    sf(true,9); doc.text(c.lbl,ML+i*cw7+cw7/2,y+3.5,{align:'center'});
+  });
+  y+=5;
+  // Fila rangos
+  CALIFS.forEach((c,i)=>{
+    br(ML+i*cw7,y,cw7,4.5);
+    sf(true,9); doc.text(c.rng,ML+i*cw7+cw7/2,y+3,{align:'center'});
+  });
+  y+=4.5;
+  // Fila X (fila 34 del Excel)
+  CALIFS.forEach((c,i)=>{
+    br(ML+i*cw7,y,cw7,6);
+    const act=prom>=c.min&&prom<=c.max;
+    if(act){sf(true,10); doc.text('X',ML+i*cw7+cw7/2,y+4.5,{align:'center'});}
+  });
+  y+=8;
+
+  // ── Firmas (filas 38-46) ──
+  if(y>260){doc.addPage();y=15;}
+  y+=4;
+  const fw3=CW/3;
+  // Tres cajas de firma
+  const firmaLbls=['FIRMA DEL EVALUADOR','VºBº JEFE DE DEPARTAMENTO','FIRMA DEL EVALUADO'];
+  firmaLbls.forEach((f,i)=>{
+    sf(true,9);
+    doc.text(f,ML+i*fw3+fw3/2,y,{align:'center'});
+  });
+  y+=3;
+  // Caja firma grande
+  firmaLbls.forEach((_,i)=>{
+    br(ML+i*fw3,y,fw3-1,26);
+  });
+  // Líneas de firma dentro de caja
+  firmaLbls.forEach((_,i)=>{
+    ln(ML+i*fw3+3,y+18,ML+i*fw3+fw3-4,y+18);
+  });
+  // "Fecha:" bajo líneas
+  sf(false,9);
+  firmaLbls.forEach((_,i)=>{
+    doc.text('Fecha:',ML+i*fw3+2,y+22);
+  });
+  // Datos supervisor bajo firma 1
+  sf(false,7);
+  doc.text('Gabriel S. Paves',ML+fw3/2,y+10,{align:'center'});
+  doc.text('Supervisor DPSE 1',ML+fw3/2,y+14,{align:'center'});
+  // RECIBIDO EN RR.HH. — bajo firma 3 (col E44:F46)
+  y+=26;
+  br(ML+2*fw3+4,y,fw3-8,6);
+  sf(true,8);
+  doc.text('RECIBIDO EN RR.HH.',ML+2*fw3+fw3/2,y+4.2,{align:'center'});
+
+  doc.save('ED_'+op.legajo+'_'+op.nombre.split(' ')[0]+'.pdf');
+}
+
+function exportWord(){
+  if(!currentOp){alert('Selecciona un operario primero.');return;}
+  const op=currentOp;
+  const gisi=getGISIData();
+  const notas=document.getElementById('notas_supervisor')?.value?.trim()||'';
+  const fuertes=document.getElementById('txt_fuertes')?.value||'';
+  const mejoras=document.getElementById('txt_mejoras')?.value||'';
+  const plan=document.getElementById('txt_plan')?.value||'';
+  const sc=getScoresSummary();
+
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function cdv(v,w,b){const n=parseFloat(v);if(isNaN(n)||n===0)return'FFFFFF';if(n>=b)return'FDECEA';if(n>=w)return'FFF8E1';return'E6F4EA';}
+  function hC(t,w){return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="003C8F"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="19"/><w:color w:val="FFFFFF"/></w:rPr><w:t>'+esc(t)+'</w:t></w:r></w:p></w:tc>';}
+  function dC(t,w,f){return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="'+(f||'FFFFFF')+'"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>'+esc(String(t))+'</w:t></w:r></w:p></w:tc>';}
+  function lC(t,w){return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F5F5F5"/></w:tcPr><w:p><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>'+esc(String(t))+'</w:t></w:r></w:p></w:tc>';}
+  function dr(l,v){return '<w:tr><w:tc><w:tcPr><w:tcW w:w="4953" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="D6E4F7"/></w:tcPr><w:p><w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>'+esc(l)+'</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w="4953" w:type="dxa"/></w:tcPr><w:p><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>'+esc(v)+'</w:t></w:r></w:p></w:tc></w:tr>';}
+  function st(t){return '<w:p><w:pPr><w:spacing w:before="220" w:after="80"/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="003C8F"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="22"/><w:color w:val="003C8F"/></w:rPr><w:t>'+esc(t.toUpperCase())+'</w:t></w:r></w:p>';}
+  function bi(t){return '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="60"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">'+esc(t)+'</w:t></w:r></w:p>';}
+  function ts(c){if(!c.trim())return'<w:p><w:r><w:rPr><w:i/><w:sz w:val="18"/><w:color w:val="999999"/></w:rPr><w:t>Sin completar</w:t></w:r></w:p>';return c.split('\n').filter(l=>l.trim()).map(l=>bi(l.replace(/^\*/,'').trim())).join('');}
+  const tB='<w:tblBorders><w:top w:val="single" w:sz="4" w:color="CCCCCC"/><w:left w:val="single" w:sz="4" w:color="CCCCCC"/><w:bottom w:val="single" w:sz="4" w:color="CCCCCC"/><w:right w:val="single" w:sz="4" w:color="CCCCCC"/><w:insideH w:val="single" w:sz="4" w:color="CCCCCC"/><w:insideV w:val="single" w:sz="4" w:color="CCCCCC"/></w:tblBorders>';
+  const nB='<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>';
+
+  // Scores comparison table for Word
+  const scoresWordRows=AREAS.map(area=>{
+    const pesos=area.pesos||area.atributos.map(()=>20);
+    let actTotal=0,antTotal=0,allAct=true,allAnt=true;
+    const attrRows=area.atributos.map((attr,idx)=>{
+      const d=sc[area.label][attr];
+      const act=d?d.actual:null;const ant=d?d.anterior:null;
+      if(act===null)allAct=false;else actTotal+=(pesos[idx]/100)*act;
+      if(ant===null)allAnt=false;else antTotal+=(pesos[idx]/100)*ant;
+      const delta=(!isNaN(act)&&!isNaN(ant)&&act!==null&&ant!==null)?(act-ant):null;
+      const deltaStr=delta!==null?(delta>0?'+'+delta:String(delta)):'-';
+      const deltaFill=delta===null?'FFFFFF':delta>0?'E6F4EA':delta<0?'FDECEA':'F5F5F5';
+      return '<w:tr>'+lC(attr,3800)+dC(ant!==null?ant:'-',1500)+dC(act!==null?act:'-',1500,act!==null?'EEF3FF':'FFFFFF')+dC(deltaStr,1106,deltaFill)+'</w:tr>';
+    }).join('');
+    const headerRow='<w:tr>'+hC(area.label,3800)+hC('Anterior',1500)+hC('Actual',1500)+hC('Delta',1106)+'</w:tr>';
+    const totalRow=allAct?'<w:tr>'+lC('TOTAL AREA',3800)+dC(allAnt?antTotal.toFixed(1):'-',1500)+dC(actTotal.toFixed(1),1500,'EEF3FF')+dC(allAnt?(actTotal-antTotal>0?'+':''+(actTotal-antTotal).toFixed(1)):'-',1106)+'</w:tr>':'';
+    return '<w:tbl><w:tblPr><w:tblW w:w="7906" w:type="dxa"/>'+tB+'</w:tblPr>'+
+      '<w:tblGrid><w:gridCol w:w="3800"/><w:gridCol w:w="1500"/><w:gridCol w:w="1500"/><w:gridCol w:w="1106"/></w:tblGrid>'+
+      headerRow+attrRows+totalRow+'</w:tbl><w:p><w:pPr><w:spacing w:after="100"/></w:pPr></w:p>';
+  }).join('');
+
+  const gisiRows=gisi.mesesData.length>0?gisi.mesesData.map(m=>'<w:tr>'+lC(m.mes,1400)+dC(m.recorridas,900)+lC(m.desvios||'-',3000)+lC(m.riesgos||'-',4606)+'</w:tr>').join(''):'<w:tr>'+lC('Sin datos cargados',9906)+'</w:tr>';
+  const notasSec=notas?st('Notas del Supervisor')+'<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/><w:color w:val="333333"/></w:rPr><w:t xml:space="preserve">'+esc(notas)+'</w:t></w:r></w:p>':'';
+
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+  '<w:body>'+
+  '<w:tbl><w:tblPr><w:tblW w:w="9906" w:type="dxa"/>'+nB+'</w:tblPr>'+
+  '<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="7906"/></w:tblGrid>'+
+  '<w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="003C8F"/><w:vAlign w:val="center"/></w:tcPr>'+
+  '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="40"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="44"/><w:color w:val="FFFFFF"/></w:rPr><w:t>aluar</w:t></w:r></w:p>'+
+  '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="15"/><w:color w:val="CCDDFF"/></w:rPr><w:t>Aluminio Argentino</w:t></w:r></w:p></w:tc>'+
+  '<w:tc><w:tcPr><w:tcW w:w="7906" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="D6E4F7"/><w:vAlign w:val="center"/></w:tcPr>'+
+  '<w:p><w:pPr><w:ind w:left="200"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="003C8F"/></w:rPr><w:t>PERFIL DEL OPERARIO</w:t></w:r></w:p>'+
+  '<w:p><w:pPr><w:ind w:left="200"/></w:pPr><w:r><w:rPr><w:i/><w:sz w:val="18"/><w:color w:val="444444"/></w:rPr><w:t>Evaluacion de Desempeno - DPSE 1 - '+new Date().toLocaleDateString('es-AR')+'</w:t></w:r></w:p>'+
+  '</w:tc></w:tr></w:tbl>'+
+  '<w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+
+  st('Datos del Operario')+
+  '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>'+
+  '<w:tbl><w:tblPr><w:tblW w:w="9906" w:type="dxa"/>'+tB+'</w:tblPr>'+
+  '<w:tblGrid><w:gridCol w:w="4953"/><w:gridCol w:w="4953"/></w:tblGrid>'+
+  dr('Apellido y Nombre',op.nombre)+dr('Legajo',String(op.legajo))+
+  dr('Departamento','DPSE')+dr('Categoria',op.cat)+
+  dr('Antiguedad',op.ant.toFixed(1)+' anos')+dr('Edad',op.edad+' anos')+
+  dr('Ultimo ED',op.ed+' - '+(ED_LABELS[op.ed]||''))+
+  dr('Supervisor','Paves, Gabriel Sebastian - Supervisor DPSE 1')+
+  '</w:tbl><w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+
+  st('Tablero de Desvios - Feb 2026')+
+  '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>'+
+  '<w:tbl><w:tblPr><w:tblW w:w="9906" w:type="dxa"/>'+tB+'</w:tblPr>'+
+  '<w:tblGrid><w:gridCol w:w="3800"/><w:gridCol w:w="3053"/><w:gridCol w:w="3053"/></w:tblGrid>'+
+  '<w:tr>'+hC('Indicador',3800)+hC('Mes Actual',3053)+hC('Ult. 12 Meses',3053)+'</w:tr>'+
+  '<w:tr>'+lC('Sanciones',3800)+dC(op.sanciones||0,3053,cdv(op.sanciones,1,3))+dC((op.sanciones||0)+' hist.',3053,cdv(op.sanciones,1,3))+'</w:tr>'+
+  '<w:tr>'+lC('Llegadas tarde',3800)+dC(op.llegTarde||0,3053,cdv(op.llegTarde,1,3))+dC('-',3053)+'</w:tr>'+
+  '<w:tr>'+lC('Anticipos',3800)+dC(op.anticipo||0,3053,cdv(op.anticipo,1,3))+dC('-',3053)+'</w:tr>'+
+  '<w:tr>'+lC('Horas extra',3800)+dC((op.hsExtra||0)+' hs',3053,cdv(op.hsExtra,15,30))+dC('-',3053)+'</w:tr>'+
+  '<w:tr>'+lC('Horas a compensar',3800)+dC('-',3053)+dC((op.hsComp||0)+' hs',3053,cdv(op.hsComp,8,20))+'</w:tr>'+
+  '<w:tr>'+lC('Permiso pago',3800)+dC('-',3053)+dC((op.permPago||0)+' hs',3053,cdv(op.permPago,5,15))+'</w:tr>'+
+  '<w:tr>'+lC('Permiso no pago',3800)+dC('-',3053)+dC((op.permNoPago||0)+' hs',3053,cdv(op.permNoPago,8,20))+'</w:tr>'+
+  '<w:tr>'+lC('Dias enfermedad',3800)+dC('-',3053)+dC((op.enferm||0)+' d',3053,cdv(op.enferm,5,15))+'</w:tr>'+
+  '</w:tbl><w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+
+  st('Comparacion Puntajes ED - Anterior vs Actual')+
+  '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>'+
+  scoresWordRows+
+  '<w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+
+  st('Recorridas GISI 2026 - Total: '+gisi.total)+
+  '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>'+
+  '<w:tbl><w:tblPr><w:tblW w:w="9906" w:type="dxa"/>'+tB+'</w:tblPr>'+
+  '<w:tblGrid><w:gridCol w:w="1400"/><w:gridCol w:w="900"/><w:gridCol w:w="3000"/><w:gridCol w:w="4606"/></w:tblGrid>'+
+  '<w:tr>'+hC('Mes',1400)+hC('Rec.',900)+hC('Desvios',3000)+hC('Riesgos observados',4606)+'</w:tr>'+
+  gisiRows+'</w:tbl>'+
+  (notasSec?'<w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+notasSec:'')+
+  ((fuertes||mejoras||plan)?
+    '<w:p><w:pPr><w:spacing w:after="160"/></w:pPr></w:p>'+st('Evaluacion Cualitativa')+
+    '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="003C8F"/></w:rPr><w:t>PUNTOS FUERTES</w:t></w:r></w:p>'+ts(fuertes)+
+    '<w:p><w:pPr><w:spacing w:before="120" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="003C8F"/></w:rPr><w:t>OPORTUNIDADES DE MEJORA</w:t></w:r></w:p>'+ts(mejoras)+
+    '<w:p><w:pPr><w:spacing w:before="120" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="003C8F"/></w:rPr><w:t>PLAN DE ACCION</w:t></w:r></w:p>'+ts(plan):'')+
+  '<w:p><w:pPr><w:spacing w:after="360"/></w:pPr></w:p>'+
+  '<w:tbl><w:tblPr><w:tblW w:w="9906" w:type="dxa"/>'+nB+'</w:tblPr>'+
+  '<w:tblGrid><w:gridCol w:w="4953"/><w:gridCol w:w="4953"/></w:tblGrid>'+
+  '<w:tr><w:tc><w:tcPr><w:tcW w:w="4953" w:type="dxa"/></w:tcPr>'+
+  '<w:p><w:pPr><w:spacing w:before="520"/><w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="003C8F"/></w:pBdr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/><w:color w:val="555555"/></w:rPr><w:t>Firma del Evaluador</w:t></w:r></w:p>'+
+  '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="17"/></w:rPr><w:t>Paves, Gabriel S. - Supervisor DPSE 1</w:t></w:r></w:p></w:tc>'+
+  '<w:tc><w:tcPr><w:tcW w:w="4953" w:type="dxa"/></w:tcPr>'+
+  '<w:p><w:pPr><w:spacing w:before="520"/><w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="003C8F"/></w:pBdr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/><w:color w:val="555555"/></w:rPr><w:t>VoBo Jefe de Departamento</w:t></w:r></w:p>'+
+  '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="17"/></w:rPr><w:t>DPSE - Semielaborados</w:t></w:r></w:p>'+
+  '</w:tc></w:tr></w:tbl>'+
+  '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000"/></w:sectPr>'+
+  '</w:body></w:document>';
+
+  const numbering='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#x2022;"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="560" w:hanging="280"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="20"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
+  const docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const wordRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>';
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>';
+
+  function u8(s){return new TextEncoder().encode(s);}
+  function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++){c^=d[i];for(let j=0;j<8;j++)c=(c&1)?(c>>>1)^0xEDB88320:(c>>>1);}return(c^0xFFFFFFFF)>>>0;}
+  function cat(arrays){const total=arrays.reduce((s,a)=>s+a.length,0);const out=new Uint8Array(total);let pos=0;for(const a of arrays){out.set(a,pos);pos+=a.length;}return out;}
+  function buildZip(files){
+    const entries=[];let offset=0;const central=[];
+    for(const[name,data]of files){
+      const nb=u8(name);const db=typeof data==='string'?u8(data):data;
+      const lh=new Uint8Array(30+nb.length);const lv=new DataView(lh.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);
+      const crc=crc32(db);lv.setUint32(14,crc,true);
+      lv.setUint32(18,db.length,true);lv.setUint32(22,db.length,true);
+      lv.setUint16(26,nb.length,true);lh.set(nb,30);
+      entries.push(lh,db);
+      const cd=new Uint8Array(46+nb.length);const cv=new DataView(cd.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+      cv.setUint32(16,crc,true);cv.setUint32(20,db.length,true);cv.setUint32(24,db.length,true);
+      cv.setUint16(28,nb.length,true);cv.setUint32(42,offset,true);cd.set(nb,46);
+      central.push(cd);offset+=lh.length+db.length;
+    }
+    const cd2=cat(central);
+    const eocd=new Uint8Array(22);const ev=new DataView(eocd.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+    ev.setUint32(12,cd2.length,true);ev.setUint32(16,offset,true);
+    return cat([...entries,cd2,eocd]);
+  }
+  const files=[['[Content_Types].xml',ct],['_rels/.rels',docRels],['word/document.xml',xml],['word/styles.xml',styles],['word/numbering.xml',numbering],['word/_rels/document.xml.rels',wordRels]];
+  const zip=buildZip(files);
+  const blob=new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='perfil_'+op.nombre.split(' ').slice(0,2).join('_').toLowerCase()+'.docx';a.click();
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+<!-- PROMPT MODAL -->
+<div class="prompt-modal-overlay" id="promptModal">
+  <div class="prompt-modal">
+    <h3>Prompt para Claude</h3>
+    <p>Seleccioná todo el texto (Ctrl+A o Cmd+A dentro del campo) y copialo (Ctrl+C o Cmd+C), luego pegalo en claude.ai</p>
+    <textarea class="prompt-ta" id="promptModalTa" readonly onclick="this.select()"></textarea>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-p" onclick="seleccionarYCopiarPrompt()" style="flex:1">Seleccionar todo</button>
+      <button class="btn-g" onclick="document.getElementById('promptModal').classList.remove('open')">Cerrar</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
